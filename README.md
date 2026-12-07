@@ -34,7 +34,7 @@ Subsequent sessions, initiated through replay or the tutorial skip option, gener
 
 ## Usage
 
-The instrument is a single HTML file. Open `the-island.html` in any modern browser. To host it, enable GitHub Pages on this repository or place the file on any static web server.
+The instrument is a single HTML file. Open `index.html` in any modern browser. To host it, enable GitHub Pages on this repository or place the file on any static web server.
 
 ## Participant Access
 
@@ -56,7 +56,7 @@ This instrument is a proof of concept. It has not been validated against establi
 
 ## Configuration
 
-Key parameters appear at the top of the script block in `the-island.html`:
+Key parameters appear at the top of the script block in `index.html`:
 
 ```javascript
 var GRID=80, TILE=10, WORLD=800;      // Map grid and world size in pixels
@@ -73,7 +73,7 @@ Terrain generation weights are also configurable within the same block.
 
 ```
 the-island/
-├── the-island.html   # Complete instrument (single file, ~68KB)
+├── index.html   # Complete instrument (single file, ~68KB)
 ├── README.md
 ├── LICENSE            # MIT
 └── CITATION.cff       # Citation metadata
