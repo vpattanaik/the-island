@@ -54,8 +54,25 @@ html,body{width:100%;height:100%;overflow:hidden;font-family:var(--font-serif);b
 .skip-link span:hover{border-bottom-color:var(--text-light)}
 .event-banner{position:absolute;bottom:25%;left:50%;transform:translateX(-50%);background:rgba(20,35,28,0.92);color:#e0e8e5;padding:14px 32px;border-radius:24px;font-size:1.15rem;pointer-events:none;transition:opacity 0.8s;z-index:20;white-space:nowrap;letter-spacing:0.02em;box-shadow:0 2px 12px rgba(0,0,0,0.3)}
 .event-banner.hid{opacity:0}.event-banner.vis{opacity:1}
-#reveal-screen{background:var(--bg-reveal);overflow-y:auto;align-items:flex-start;justify-content:flex-start}
+#reveal-screen{background:var(--bg-reveal);overflow:hidden;align-items:flex-start;justify-content:flex-start}
+.reveal-scroller{width:100%;height:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;display:flex;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.reveal-scroller::-webkit-scrollbar{display:none}
+.reveal-page{min-width:100%;width:100%;scroll-snap-align:start;overflow-y:auto;flex-shrink:0}
 .reveal-content{width:100%;max-width:540px;margin:0 auto;padding-block:2.5rem 3rem;padding-left:max(1.5rem,env(safe-area-inset-left,0px));padding-right:max(1.5rem,env(safe-area-inset-right,0px));padding-top:max(2.5rem,env(safe-area-inset-top,2.5rem));text-align:center}
+.reveal-dots{position:fixed;bottom:max(1.2rem,env(safe-area-inset-bottom,1.2rem));left:50%;transform:translateX(-50%);display:flex;gap:8px;z-index:30;opacity:0;transition:opacity 0.6s ease}
+.reveal-dots.show{opacity:1}
+.reveal-dot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,0.25);transition:background 0.3s}
+.reveal-dot.active{background:var(--accent)}
+.swipe-hint{font-family:var(--font-ui);font-size:0.82rem;color:var(--text-light);margin-bottom:1.5rem;opacity:0;transition:opacity 0.6s ease}
+.swipe-hint.show{opacity:1}
+.science-content{width:100%;max-width:540px;margin:0 auto;padding-block:2.5rem 3rem;padding-left:max(1.5rem,env(safe-area-inset-left,0px));padding-right:max(1.5rem,env(safe-area-inset-right,0px));padding-top:max(2.5rem,env(safe-area-inset-top,2.5rem));text-align:left}
+.science-title{font-family:var(--font-serif);font-size:1.3rem;color:var(--text-primary);text-align:center;margin-bottom:0.5rem}
+.science-subtitle{font-family:var(--font-ui);font-size:0.85rem;color:var(--text-secondary);text-align:center;margin-bottom:2rem}
+.science-card{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:1rem 1.2rem;margin-bottom:0.9rem}
+.science-card-label{font-family:var(--font-ui);font-size:0.72rem;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.3rem}
+.science-card-obs{font-size:0.92rem;color:var(--text-primary);line-height:1.5;margin-bottom:0.5rem}
+.science-card-why{font-size:0.85rem;color:var(--text-secondary);line-height:1.6}
+.science-note{font-family:var(--font-ui);font-size:0.8rem;color:var(--text-light);text-align:center;margin-top:1.5rem;line-height:1.6;font-style:italic}
 .reveal-headline{font-size:1.3rem;font-weight:400;color:var(--text-primary);margin-bottom:1.2rem;line-height:1.5;opacity:0;transition:opacity 0.8s ease}
 .reveal-headline.show{opacity:1}
 .heatmap-canvas{width:100%;max-width:440px;aspect-ratio:1;border-radius:12px;margin:0 auto 1rem;opacity:0;transition:opacity 1.2s ease}
@@ -67,7 +84,7 @@ html,body{width:100%;height:100%;overflow:hidden;font-family:var(--font-serif);b
 .insight-line.show{opacity:1;transform:translateY(0)}
 .insight-line:last-child{border-bottom:none}
 .insight-label{display:inline-block;font-family:var(--font-ui);font-size:0.72rem;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:0.08em;margin-right:0.4rem}
-.radar-canvas{width:260px;height:240px;margin:0.5rem auto 1.5rem;opacity:0;transition:opacity 0.8s ease}
+.radar-canvas{width:320px;height:310px;margin:0.5rem auto 1.5rem;opacity:0;transition:opacity 0.8s ease}
 .radar-canvas.show{opacity:1}
 .bridge-text{font-size:0.92rem;color:var(--text-secondary);line-height:1.7;text-align:left;max-width:440px;margin:0 auto 1.8rem;opacity:0;transition:opacity 0.8s ease}
 .bridge-text.show{opacity:1}
@@ -123,18 +140,35 @@ html,body{width:100%;height:100%;overflow:hidden;font-family:var(--font-serif);b
   <div id="event-banner" class="event-banner hid"></div>
 </div>
 <div id="reveal-screen" class="screen">
-  <div class="reveal-content">
-    <canvas id="heatmap-canvas" class="heatmap-canvas"></canvas>
-    <p id="explore-stat" class="explore-stat"></p>
-    <h2 id="reveal-headline" class="reveal-headline"></h2>
-    <canvas id="radar-canvas" class="radar-canvas"></canvas>
-    <div id="insights" class="insights"></div>
-    <p id="bridge-text" class="bridge-text">This game watched how you explored &#8212; where you paused, what drew your attention, how you responded to changes &#8212; and built this profile from your movement alone. No questions asked.</p>
-    <div id="cta-row" class="cta-row">
-      <button id="btn-replay" class="btn-cta btn-replay">New game</button>
-    </div>
+  <div class="reveal-scroller" id="reveal-scroller">
+    <div class="reveal-page" id="reveal-page-1">
+      <div class="reveal-content">
+        <canvas id="heatmap-canvas" class="heatmap-canvas"></canvas>
+        <p id="explore-stat" class="explore-stat"></p>
+        <h2 id="reveal-headline" class="reveal-headline"></h2>
+        <canvas id="radar-canvas" class="radar-canvas"></canvas>
+        <div id="insights" class="insights"></div>
+        <p id="bridge-text" class="bridge-text">This game watched how you explored &#8212; where you paused, what drew your attention, how you responded to changes &#8212; and built this profile from your movement alone. No questions asked.</p>
+        <p id="swipe-hint" class="swipe-hint" hidden>Swipe for the research behind these patterns &#8594;</p>
+        <div id="cta-row" class="cta-row">
+          <button id="btn-replay" class="btn-cta btn-replay">New game</button>
+        </div>
     <p class="reveal-credits">Developed by <a href="https://vpattanaik.github.io/" target="_blank" rel="noopener">Vishwajeet Pattanaik</a> &#183; <a href="https://cistup.iisc.ac.in/" target="_blank" rel="noopener">CiSTUP, IISc</a></p>
+      </div>
+    </div>
+    <div class="reveal-page" id="reveal-page-2" hidden>
+      <div class="science-content">
+        <h2 class="science-title">The research behind the patterns</h2>
+        <p class="science-subtitle">Each dimension this game captured has parallels in published behavioral research &#8212; typically measured through questionnaires, not play</p>
+        <div id="science-cards"></div>
+        <p class="science-note">This instrument has not yet been validated against established psychometric scales. The parallels above name the research domains these behaviors are studied in &#8212; not diagnoses. Validation data will accompany the forthcoming publication.</p>
+        <div class="cta-row show" style="margin-top:1.5rem">
+          <button id="btn-replay-2" class="btn-cta btn-replay">New game</button>
+        </div>
+      </div>
+    </div>
   </div>
+  <div class="reveal-dots" id="reveal-dots" hidden><span class="reveal-dot active"></span><span class="reveal-dot"></span></div>
 </div>
 
 <script>
@@ -837,7 +871,7 @@ function fireStorm(el){
 function showBanner(text){var el=document.getElementById('event-banner');if(!el)return;el.textContent=text;el.classList.remove('hid');el.classList.add('vis');setTimeout(function(){el.classList.remove('vis');el.classList.add('hid');},7000);}
 
 // ═══ TRACKER DATA ═══
-var trackerData={positions:[],dirChanges:[],gemsFound:[],forkChoices:[],cloudEvent:null,stormEvent:null,totalGems:0,duration:GAME_DURATION*1000,mapW:WORLD,mapH:WORLD};
+var trackerData={positions:[],dirChanges:[],gemsFound:[],forkChoices:[],cloudEvent:null,stormEvent:null,totalGems:0,duration:GAME_DURATION*1000,mapW:WORLD,mapH:WORLD,gemPositions:[]};
 var lastTrackT=0;
 
 // ═══ DRAWING ═══
@@ -1005,7 +1039,9 @@ analyze:function(raw,mi){
   var st=this._storm(raw);
   var tr=this._terrain(raw.positions,mi);
   var cd=this._clickDist(raw.dirChanges);
-  return{heatmap:hm,coverage:cov,revisitRatio:rv,medianPause:rh.mp,speedVar:rh.sv,avgSpeed:rh.as,dirChanges:rh.tc,clickDistMedian:cd.med,clickDistShortPct:cd.shortPct,clickDistLongPct:cd.longPct,cloudResponseTime:ce.rt,stormSpeedChange:st.sc,stormRoute:st.rc,terrainTime:tr.tp,firstTerrain:tr.fv,forks:raw.forkChoices||[],totalGems:raw.totalGems,duration:raw.duration};
+  var sp=this._spatial(raw.positions,raw.dirChanges,raw);
+  var gp=this._gemProximity(raw.positions,raw);
+  return{heatmap:hm,coverage:cov,revisitRatio:rv,medianPause:rh.mp,speedVar:rh.sv,avgSpeed:rh.as,dirChanges:rh.tc,clickDistMedian:cd.med,clickDistShortPct:cd.shortPct,clickDistLongPct:cd.longPct,cloudResponseTime:ce.rt,stormSpeedChange:st.sc,stormRoute:st.rc,terrainTime:tr.tp,firstTerrain:tr.fv,forks:raw.forkChoices||[],totalGems:raw.totalGems,duration:raw.duration,maxDisp:sp.maxDisp,finalDisp:sp.finalDisp,dirCon:sp.dirCon,speedTrend:sp.speedTrend,clusterSpread:sp.clusterSpread,wanderIdx:sp.wanderIdx,totalPath:sp.totalPath,gemApproached:gp.approached,gemPassed:gp.passed,gemPassedPct:gp.passedPct,gemCollEff:gp.collEff,gemPickupTimes:gp.pickupTimes};
 },
 _clickDist:function(dc){
   var cal=this.CALIB_MS,dists=[];
@@ -1054,6 +1090,98 @@ _terrain:function(pos,mi){var ts=mi.ts,g=mi.grid,cnt={meadow:0,forest:0,rocks:0,
   var tp={};for(var k in cnt)tp[k]=tot>0?Math.round(cnt[k]/tot*100):0;
   return{tp:tp,fv:fv};
 },
+_gemProximity:function(pos,raw){
+  var cal=this.CALIB_MS,gp=raw.gemPositions||[];
+  if(!gp.length||!pos.length)return{approached:0,passed:0,collected:0,passedPct:0,collEff:0,pickupTimes:[]};
+  // Build set of collected gem IDs
+  var collIds={};
+  for(var i=0;i<raw.gemsFound.length;i++)collIds[raw.gemsFound[i].id]=raw.gemsFound[i].t;
+  // For each gem, find closest approach distance (post-calibration)
+  var NEAR=55,approached=0,passed=0,collected=raw.gemsFound.length;
+  var pickupTimes=[];
+  for(var g=0;g<gp.length;g++){
+    var gem=gp[g],minD=Infinity;
+    for(var i=0;i<pos.length;i++){
+      if(pos[i].t<cal)continue;
+      var dx=pos[i].x-gem.x,dy=pos[i].y-gem.y,d=Math.sqrt(dx*dx+dy*dy);
+      if(d<minD)minD=d;
+    }
+    if(minD<NEAR){
+      approached++;
+      if(!collIds.hasOwnProperty(gem.id))passed++;
+    }
+  }
+  // Pickup pace: time gaps between successive gem pickups
+  if(raw.gemsFound.length>1){
+    var sorted=raw.gemsFound.slice().sort(function(a,b){return a.t-b.t;});
+    for(var i=1;i<sorted.length;i++)pickupTimes.push((sorted[i].t-sorted[i-1].t)/1000);
+  }
+  var passedPct=approached>0?Math.round(passed/approached*100):0;
+  var collEffRate=approached>0?Math.round(collected/approached*100):0;
+  return{approached:approached,passed:passed,collected:collected,passedPct:passedPct,collEff:collEffRate,pickupTimes:pickupTimes};
+},
+_spatial:function(pos,dc,raw){
+  var cal=this.CALIB_MS,pp=[],pd=[];
+  for(var i=0;i<pos.length;i++)if(pos[i].t>=cal)pp.push(pos[i]);
+  for(var i=0;i<dc.length;i++)if(dc[i].t>=cal)pd.push(dc[i]);
+  // Starting position: first post-calibration position
+  var sx=pp.length?pp[0].x:400,sy=pp.length?pp[0].y:400;
+  // Max displacement from start
+  var maxD=0;
+  for(var i=0;i<pp.length;i++){var dx=pp[i].x-sx,dy=pp[i].y-sy;var d=Math.sqrt(dx*dx+dy*dy);if(d>maxD)maxD=d;}
+  // Final displacement from start
+  var fx=pp.length?pp[pp.length-1].x:sx,fy=pp.length?pp[pp.length-1].y:sy;
+  var finalD=Math.sqrt((fx-sx)*(fx-sx)+(fy-sy)*(fy-sy));
+  // Directional consistency: circular variance of click angles
+  // 0 = all directions random, 1 = all same direction
+  var dirCon=0;
+  if(pd.length>=3){
+    var sinSum=0,cosSum=0;
+    for(var i=0;i<pd.length;i++){sinSum+=Math.sin(pd[i].angle);cosSum+=Math.cos(pd[i].angle);}
+    var R=Math.sqrt(sinSum*sinSum+cosSum*cosSum)/pd.length;
+    dirCon=Math.round(R*100)/100; // 0..1
+  }
+  // Speed trend: compare first half vs second half average speed
+  var speeds=[];
+  for(var i=1;i<pp.length;i++){
+    var dt=(pp[i].t-pp[i-1].t)/1000;
+    if(dt<=0||dt>1)continue;
+    speeds.push(Math.sqrt((pp[i].x-pp[i-1].x)**2+(pp[i].y-pp[i-1].y)**2)/dt);
+  }
+  var speedTrend=0;
+  if(speeds.length>=10){
+    var half=Math.floor(speeds.length/2);
+    var s1=0,s2=0;
+    for(var i=0;i<half;i++)s1+=speeds[i];s1/=half;
+    for(var i=half;i<speeds.length;i++)s2+=speeds[i];s2/=(speeds.length-half);
+    if(s1>0.5)speedTrend=Math.round((s2-s1)/s1*100);
+  }
+  // Cluster spread: standard deviation of visited hex cell centers
+  var cells={};
+  for(var i=0;i<pp.length;i++){
+    var hx=Math.floor(pp[i].x/TILE),hy=Math.floor(pp[i].y/TILE);
+    var k=hx+','+hy;if(!cells[k])cells[k]={x:hx*TILE+TILE/2,y:hy*TILE+TILE/2};
+  }
+  var cKeys=Object.keys(cells),cx=0,cy=0;
+  for(var i=0;i<cKeys.length;i++){cx+=cells[cKeys[i]].x;cy+=cells[cKeys[i]].y;}
+  if(cKeys.length>0){cx/=cKeys.length;cy/=cKeys.length;}
+  var clSpread=0;
+  for(var i=0;i<cKeys.length;i++){var dx=cells[cKeys[i]].x-cx,dy=cells[cKeys[i]].y-cy;clSpread+=dx*dx+dy*dy;}
+  clSpread=cKeys.length>1?Math.round(Math.sqrt(clSpread/cKeys.length)):0;
+  // Collection efficiency: gems per zone visited
+  var gemsFound=raw.gemsFound?raw.gemsFound.length:0;
+  var zonesVisited=visitedHexes.size||1;
+  var collEff=Math.round(gemsFound/zonesVisited*100)/100;
+  // Wandering index: ratio of total path length to max displacement
+  var totalPath=0;
+  for(var i=1;i<pp.length;i++){
+    var dt=(pp[i].t-pp[i-1].t)/1000;
+    if(dt<=0||dt>1)continue;
+    totalPath+=Math.sqrt((pp[i].x-pp[i-1].x)**2+(pp[i].y-pp[i-1].y)**2);
+  }
+  var wanderIdx=maxD>20?Math.round(totalPath/maxD*100)/100:0;
+  return{maxDisp:Math.round(maxD),finalDisp:Math.round(finalD),dirCon:dirCon,speedTrend:speedTrend,clusterSpread:clSpread,collEff:collEff,wanderIdx:wanderIdx,totalPath:Math.round(totalPath)};
+},
 _median:function(a){var s=a.slice().sort(function(x,y){return x-y}),m=Math.floor(s.length/2);return s.length%2?s[m]:(s[m-1]+s[m])/2;}
 };
 
@@ -1061,24 +1189,34 @@ _median:function(a){var s=a.slice().sort(function(x,y){return x-y}),m=Math.floor
 var Profiler={
 compute:function(m){
   var es=this._exp(m),mr=this._rhy(m),er=this._evt(m);
-  return{exploration:es,rhythm:mr,eventResp:er,headline:this._headline(m),insights:this._ins(m),coverage:m.coverage,totalGems:m.totalGems,heatmap:m.heatmap,terrainTime:m.terrainTime,firstTerrain:m.firstTerrain};
+  // 6-axis radar: normalized 0–1 values for concrete metrics
+  var rCov=this._cl(m.coverage/80,0,1);                              // Coverage: 0–80% → 0–1
+  var rPace=this._cl((3.5-m.medianPause)/3,0,1);                     // Pace: 3.5s=slow(0) → 0.5s=fast(1)
+  var rReach=this._cl((m.clickDistMedian-20)/250,0,1);                // Click reach: 20px(0) → 270px(1)
+  var rDisp=this._cl(m.maxDisp/500,0,1);                             // Range: 0px(0) → 500px(1)
+  var rCollect=m.gemApproached>0?this._cl(m.gemCollEff/100,0,1):0.5; // Collection: % of approached gems collected
+  var rEvent=er;                                                       // Event response (existing composite)
+  return{exploration:es,rhythm:mr,eventResp:er,headline:this._headline(m),insights:this._ins(m),coverage:m.coverage,totalGems:m.totalGems,heatmap:m.heatmap,terrainTime:m.terrainTime,firstTerrain:m.firstTerrain,radarAxes:[rCov,rPace,rReach,rDisp,rCollect,rEvent],metrics:m};
 },
 _headline:function(m){
   var cv=m.coverage,pv=m.medianPause,sc=m.stormSpeedChange,nrt=m.cloudResponseTime,dc=m.dirChanges,rv=m.revisitRatio,zones=visitedHexes.size;
-  if(m.dirChanges<3)return'You stayed close to where you started';
-  if(cv<=3)return'You stayed close to where you started';
-  // Tensions make the best headlines
-  if(nrt!==null&&nrt<3&&sc<-15)return'Novelty draws you in — disruption makes you careful';
-  if((nrt===null||nrt>15)&&sc>25&&m.stormRoute!=='recollected')return'Disruption drives you forward — opportunity doesn’t';
-  if((nrt===null||nrt>15)&&sc>25&&m.stormRoute==='recollected')return'You sped up after the quake — to recover what you lost';
-  if(dc>30&&cv<20)return dc+' direction changes, '+zones+' zones explored — movement without exploration';
-  if(pv<0.8&&cv>60)return cv+'% of the island at '+pv.toFixed(1)+'s per decision — fast and thorough';
-  if(pv>2.5&&cv>50)return cv+'% covered at '+pv.toFixed(1)+'s per decision — patient but persistent';
-  if(rv>0.6&&cv>30)return'You explored broadly but kept circling back';
-  if(rv<0.2&&cv>40)return'Once you left somewhere, you never went back';
-  if(nrt!==null&&nrt<3)return'New territory appeared — you were there in '+Math.round(nrt)+' seconds';
-  if(sc>30)return'The quake hit and you got '+Math.min(sc,200)+'% faster';
-  return'You explored '+cv+'% of the island and found '+m.totalGems+' gems';
+  var md=m.maxDisp,wi=m.wanderIdx,tp=m.totalPath,gp=m.gemPassed,st=m.speedTrend,dcon=m.dirCon;
+  if(dc<3)return'You stayed close to where you started';
+  if(cv<=3)return md<50?'You barely moved from your starting point':'You stayed in a '+md+'px radius';
+  // Spatial tensions — the most striking single fact
+  if(wi>6&&cv<25)return Math.round(tp)+'px traveled but only '+zones+' zones reached — retracing, not exploring';
+  if(dcon>.75&&md>300)return'You picked a direction and committed — straight across '+md+'px of the island';
+  if(gp>=5)return'You walked past '+gp+' gems without collecting them';
+  if(nrt!==null&&nrt<3&&sc<-15)return'New territory pulled you in '+Math.round(nrt)+'s — but the quake made you '+Math.abs(sc)+'% slower';
+  if(dc>30&&cv<20)return dc+' direction changes in '+zones+' zones — movement without exploration';
+  if(st<-30&&dc>10)return'Your pace dropped '+Math.abs(st)+'% from the first half to the second';
+  if(st>30&&dc>10)return'You got '+st+'% faster in the second half of the session';
+  if(pv<0.8&&cv>60)return dc+' decisions in 3 minutes at '+pv.toFixed(1)+'s each — covering '+cv+'% of the island';
+  if(md>400&&m.finalDisp<100)return'You traveled '+md+'px out and came back — ending '+m.finalDisp+'px from where you started';
+  if(rv>0.6&&cv>30)return Math.round(rv*100)+'% of your time was spent in places you had already been';
+  if(sc>30)return'The quake hit and your speed jumped '+Math.min(sc,200)+'%';
+  if(nrt!==null&&nrt<3)return'New territory appeared and you were there in '+Math.round(nrt)+' seconds';
+  return dc+' decisions, '+zones+' zones, '+m.totalGems+' gems — in 3 minutes of play';
 },
 _cl:function(v,mn,mx){return Math.max(mn,Math.min(mx,v));},
 _exp:function(m){return this._cl(.6*this._cl((m.coverage-20)/70,0,1)+.4*this._cl((.7-m.revisitRatio)/.6,0,1),0,1);},
@@ -1097,67 +1235,70 @@ _ins:function(m){
   var gems=m.totalGems,zones=visitedHexes.size,totalZones=hexList.length;
   var recoll=sr==='recollected';
   var cdm=m.clickDistMedian,cds=m.clickDistShortPct,cdl=m.clickDistLongPct;
-  // Guard: if player barely interacted, return a minimal set
+  var md=m.maxDisp,fd=m.finalDisp,dcon=m.dirCon,spt=m.speedTrend,wi=m.wanderIdx,tp=m.totalPath;
+  var gApp=m.gemApproached,gPass=m.gemPassed,gPPct=m.gemPassedPct;
+  // Guard: if player barely interacted
   if(dc<3){
-    c.push({label:'',text:'You didn’t explore much this time. Play again to see your full profile.'});
+    c.push({label:'',text:'You did not explore much this time. Play again to see your full profile.'});
     return c;
   }
-  // ── 1. CLICK DISTANCE × PACE (always fires — the richest signal) ──
-  if(cdm>0&&cdm<60&&pv<1)c.push({text:'Quick, short taps — your median click was '+cdm+'px away at '+pv.toFixed(1)+'s per move. Careful and fast at the same time.',d:.75});
-  else if(cdm>0&&cdm<60&&pv>2)c.push({text:'Small steps, long pauses — you clicked '+cdm+'px away and took '+pv.toFixed(1)+'s between each move. Reading the ground before every step.',d:.7});
-  else if(cdm>180&&pv<1)c.push({text:'Bold and fast — your median click was '+cdm+'px across the map at '+pv.toFixed(1)+'s per decision. You committed to long moves without hesitating.',d:.75});
-  else if(cdm>180&&pv>2)c.push({text:'Long, deliberate moves — you clicked '+cdm+'px away but paused '+pv.toFixed(1)+'s before each one. Big decisions, carefully made.',d:.7});
-  else if(cdm>0&&cds>60)c.push({text:cds+'% of your clicks were short-range — small steps, feeling your way.',d:.5});
-  else if(cdm>0&&cdl>50)c.push({text:cdl+'% of your clicks were long-range — crossing the map in bold moves.',d:.5});
-  else if(cdm>0)c.push({text:'Your median click was '+cdm+'px from your position.',d:.2});
-  // ── 2. PACE (always fires) ──
-  if(pv<0.8)c.push({text:'Your decision pace was '+pv.toFixed(1)+'s — almost no pause between moves.',d:.6});
-  else if(pv>2.5)c.push({text:'You paused '+pv.toFixed(1)+'s between each move — deliberate and unhurried.',d:.55});
-  else c.push({text:'You made decisions every '+pv.toFixed(1)+'s on average.',d:.2});
-  // ── 2. COVERAGE (always fires) ──
-  if(dc>30&&cv<25)c.push({text:'You changed direction '+dc+' times but visited only '+zones+' of '+totalZones+' zones. Most of your movement was refining, not exploring.',d:.8});
-  else if(dc<15&&cv>50)c.push({text:'Just '+dc+' direction changes covered '+cv+'% of the island. No step wasted.',d:.7});
-  else if(cv>60)c.push({text:'You covered '+cv+'% of the island — more than most of it.',d:.4});
-  else if(cv<15)c.push({text:'You stayed in '+zones+' of '+totalZones+' zones — a small area explored closely.',d:.45});
-  else c.push({text:'You visited '+zones+' of '+totalZones+' zones, covering '+cv+'% of the island.',d:.2});
-  // ── 3. CLOUD RESPONSE (always fires) ──
+  // ── 1. MOVEMENT SHAPE (spatial — always fires) ──
+  if(dcon>.7&&md>250)c.push({text:'Your directional consistency was '+Math.round(dcon*100)+'% — you picked a heading and held it across '+md+'px.',d:.8});
+  else if(wi>5&&cv<30)c.push({text:'You traveled '+tp+'px total but reached only '+zones+' zones. Your wandering index was '+wi.toFixed(1)+' — most of your path retraced itself.',d:.85});
+  else if(md>350&&fd<80)c.push({text:'You ventured '+md+'px from your starting point but ended just '+fd+'px away. You came back.',d:.75});
+  else if(md<100&&dc>10)c.push({text:'Your furthest point was only '+md+'px from where you started — '+dc+' decisions, all within a small radius.',d:.7});
+  else if(cv>50&&wi<2.5)c.push({text:'You covered '+cv+'% of the island with a wandering index of '+wi.toFixed(1)+' — efficient, almost no backtracking.',d:.65});
+  else c.push({text:'You traveled '+tp+'px across '+zones+' zones, reaching '+md+'px from your starting point.',d:.2});
+  // ── 2. CLICK PATTERN (always fires) ──
+  if(cdm>0&&cdm<60&&pv<1)c.push({text:'Median click distance: '+cdm+'px. Decision interval: '+pv.toFixed(1)+'s. Short, rapid taps — testing the ground with each step.',d:.7});
+  else if(cdm>180&&pv<1)c.push({text:'Median click distance: '+cdm+'px at '+pv.toFixed(1)+'s per decision. You committed to long moves without pausing.',d:.7});
+  else if(cdm>0&&cdm<60&&pv>2)c.push({text:'Median click distance: '+cdm+'px with '+pv.toFixed(1)+'s pauses. Small, carefully chosen steps.',d:.65});
+  else if(cdm>180&&pv>2)c.push({text:'Median click distance: '+cdm+'px with '+pv.toFixed(1)+'s between each. Long moves, each one deliberate.',d:.65});
+  else if(cdm>0&&cds>60)c.push({text:cds+'% of your clicks landed within 60px — close-range, careful navigation.',d:.5});
+  else if(cdm>0&&cdl>50)c.push({text:cdl+'% of your clicks were over 200px away — long-range, bold navigation.',d:.5});
+  else if(cdm>0)c.push({text:'Median click distance: '+cdm+'px from your position, '+pv.toFixed(1)+'s between decisions.',d:.2});
+  // ── 3. GEM PROXIMITY (always fires if gems were approached) ──
+  if(gApp>0&&gPass>=3)c.push({text:'You came within reach of '+gApp+' gems and walked past '+gPass+' of them. Collection rate: '+m.gemCollEff+'%.',d:.9});
+  else if(gApp>0&&gPass===0&&gems>5)c.push({text:'Every gem you approached, you collected — '+gems+' out of '+gApp+' within reach. Nothing left behind.',d:.7});
+  else if(gems>15&&cv<25)c.push({text:gems+' gems collected from just '+zones+' zones — you harvested each area before moving on.',d:.6});
+  else if(gems<8&&cv>40)c.push({text:gems+' gems from '+cv+'% of the island. You covered ground but did not stop to collect.',d:.65});
+  else if(gems>0)c.push({text:gems+' gems collected across '+zones+' zones.',d:.15});
+  else c.push({text:'You collected no gems — you explored without harvesting.',d:.5});
+  // ── 4. EVENT RESPONSE — cloud (always fires) ──
   if(nrt!==null&&nrt<5){
-    if(sc<-15)c.push({text:'When the mist cleared, you abandoned your path in '+Math.round(nrt)+' seconds. But after the quake, you slowed down '+Math.abs(sc)+'%. Novelty pulls you in; disruption makes you careful.',d:.9});
-    else if(sc>20&&!recoll)c.push({text:'New territory pulled you in '+Math.round(nrt)+' seconds, and the quake made you '+sc+'% faster. Any kind of change accelerates you.',d:.85});
+    if(sc<-15)c.push({text:'Mist cleared: you changed course in '+Math.round(nrt)+'s. Quake hit: your speed dropped '+Math.abs(sc)+'%. New territory attracts you; disruption slows you down.',d:.9});
+    else if(sc>20&&!recoll)c.push({text:'Mist cleared: course change in '+Math.round(nrt)+'s. Quake hit: speed up '+sc+'%. Both events accelerated you.',d:.85});
     else c.push({text:'When the mist cleared, you changed course in '+Math.round(nrt)+' seconds.',d:.5});
   }else if(nrt!==null&&nrt<15){
-    c.push({text:'When the mist cleared, you took '+Math.round(nrt)+' seconds to investigate — finishing what you were doing first.',d:.4});
+    c.push({text:'The mist cleared and new territory appeared. You took '+Math.round(nrt)+'s to investigate — finishing what you were doing first.',d:.4});
   }else if(nrt!==null){
-    c.push({text:'When the mist cleared, you took '+Math.round(nrt)+' seconds before heading over.',d:.45});
+    c.push({text:'The mist cleared. You waited '+Math.round(nrt)+'s before heading over.',d:.45});
   }else{
-    if(sc>20&&recoll)c.push({text:'You ignored new territory when the mist cleared. When the quake hit, you sped up '+sc+'% — but toward your lost gems, not new ground.',d:.9});
-    else if(sc>20&&!recoll)c.push({text:'You ignored new territory when the mist cleared — but sped up '+sc+'% after the quake. Disruption drives you; opportunity doesn’t.',d:.9});
-    else c.push({text:'When the mist cleared and new territory appeared, you stayed on your path.',d:.6});
+    if(sc>20&&recoll)c.push({text:'Mist cleared: you stayed on your path. Quake hit: you sped up '+sc+'% — back toward your lost gems.',d:.9});
+    else if(sc>20&&!recoll)c.push({text:'Mist cleared: you stayed on your path. Quake hit: speed up '+sc+'%. Disruption moved you; opportunity did not.',d:.9});
+    else c.push({text:'When new territory appeared, you stayed on your path.',d:.55});
   }
-  // ── 4. STORM RESPONSE (always fires, unless cloud×storm already covered it) ──
-  if(!c.find(function(x){return x.text.indexOf('quake')>-1;})){
-    if(recoll)c.push({text:'The quake scattered gems from your collection. You went back for them — loss pulled you harder than new ground.',d:.8});
-    else if(sc>25)c.push({text:'After the quake, your speed jumped '+sc+'%. Disruption made you move faster.',d:.6});
-    else if(sc<-20)c.push({text:'After the quake, you slowed down '+Math.abs(sc)+'%. You got more careful.',d:.6});
-    else if(sc>10)c.push({text:'The quake scattered your gems. You didn’t go back — you kept moving.',d:.4});
-    else if(sc<-10)c.push({text:'After the quake, you slowed slightly — a moment of caution before continuing.',d:.35});
-    else c.push({text:'The quake didn’t change your pace. You kept going as if nothing happened.',d:.45});
+  // ── 5. EVENT RESPONSE — storm (fires if not already covered) ──
+  if(!c.find(function(x){return x.text.indexOf('uake')>-1;})){
+    if(recoll)c.push({text:'The quake scattered your collected gems. You went back and recovered them.',d:.75});
+    else if(sc>25)c.push({text:'After the quake your speed jumped '+sc+'%. The scattered gems stayed where they fell.',d:.6});
+    else if(sc<-20)c.push({text:'After the quake your speed dropped '+Math.abs(sc)+'%. You got more careful.',d:.6});
+    else c.push({text:'The quake did not change your pace — you kept going at the same speed.',d:.4});
   }
-  // ── 5. FORK (bonus — fires if fork was entered) ──
+  // ── 6. SPEED TREND (bonus — fires if significant) ──
+  if(spt<-25&&dc>10)c.push({text:'Your speed dropped '+Math.abs(spt)+'% from the first half to the second. You slowed down as the session went on.',d:.65});
+  else if(spt>25&&dc>10)c.push({text:'Your speed increased '+spt+'% from the first half to the second. You sped up as you learned the island.',d:.65});
+  // ── 7. FORK (bonus) ──
   if(m.forks&&m.forks.length>0){var fk=m.forks[0],fp=fk.pause;
-    if(fp>3&&pv<1.5)c.push({text:'Your typical decision took '+pv.toFixed(1)+'s — but at the fork, you paused '+fp.toFixed(1)+'s. When the path splits, you freeze.',d:.8});
-    else if(fp<.5&&pv>1.5)c.push({text:'Generally deliberate at '+pv.toFixed(1)+'s per move — but at the fork, you chose in '+fp.toFixed(1)+'s. When the path splits, you trust your gut.',d:.75});
-    else if(fp>2)c.push({text:'At the first fork, you paused '+fp.toFixed(1)+'s before choosing the '+fk.choice+'.',d:.35});
-    else c.push({text:'At the first fork, you chose the '+fk.choice+' in '+fp.toFixed(1)+'s.',d:.25});}
-  // ── 6. GEMS vs EXPLORATION (bonus) ──
-  if(gems>15&&cv<25)c.push({text:'You collected '+gems+' gems from just '+zones+' zones — harvesting deep rather than searching wide.',d:.6});
-  else if(gems<8&&cv>50)c.push({text:'You covered '+cv+'% of the island but collected only '+gems+' gems. The territory mattered more than the prize.',d:.7});
-  // ── 7. REVISIT (bonus) ──
-  if(rv>.6&&cv>30)c.push({text:'You explored broadly but revisited familiar zones often — pushing out, then circling back.',d:.55});
-  else if(rv<.2&&cv>30)c.push({text:'Once you left an area, you never returned. Every step was new ground.',d:.6});
-  // Sort by surprise, take top 4
+    if(fp>3&&pv<1.5)c.push({text:'Your typical decision: '+pv.toFixed(1)+'s. At the fork: '+fp.toFixed(1)+'s pause before choosing the '+fk.choice+' path.',d:.8});
+    else if(fp<.5&&pv>1.5)c.push({text:'Your typical decision: '+pv.toFixed(1)+'s. At the fork: '+fp.toFixed(1)+'s — no hesitation.',d:.7});
+    else if(fp>2)c.push({text:'At the fork you paused '+fp.toFixed(1)+'s before choosing the '+fk.choice+' path.',d:.3});}
+  // ── 8. REVISIT PATTERN (bonus) ──
+  if(rv>.6)c.push({text:Math.round(rv*100)+'% of your time was in tiles you had already visited.',d:.55});
+  else if(rv<.15&&cv>30)c.push({text:'Revisit rate: '+Math.round(rv*100)+'%. Once you left somewhere, you did not go back.',d:.6});
+  // Sort by distinctiveness, take top 5
   c.sort(function(a,b){return b.d-a.d;});
-  return c.slice(0,4).map(function(x){return{label:'',text:x.text};});
+  return c.slice(0,5).map(function(x){return{label:'',text:x.text};});
 }
 };
 
@@ -1169,9 +1310,14 @@ var Reveal={
 show:function(profile,mi,positions){
   this._heatmap(profile.heatmap,mi,positions);
   this._insights(profile.insights);
-  this._radar(profile.exploration,profile.rhythm,profile.eventResp);
-  document.getElementById('explore-stat').textContent='You visited '+visitedHexes.size+' of '+hexList.length+' zones and found '+profile.totalGems+' gems';
+  this._radar(profile.radarAxes,profile.metrics);
+  if(!EXPERIMENT_MODE)buildScienceCards(profile.metrics);
+  var m=profile.metrics;
+  document.getElementById('explore-stat').textContent=m.dirChanges+' decisions · '+Math.round(m.totalPath)+'px traveled · '+(m.duration/1000)+'s recorded';
   document.getElementById('reveal-headline').textContent=profile.headline;
+  // Scroll back to page 1 on new reveal
+  var scEl=document.getElementById('reveal-scroller');
+  if(scEl)scEl.scrollLeft=0;
   requestAnimationFrame(function(){
     setTimeout(function(){document.querySelector('.heatmap-canvas').classList.add('show')},200);
     setTimeout(function(){document.querySelector('.explore-stat').classList.add('show')},1000);
@@ -1181,6 +1327,7 @@ show:function(profile,mi,positions){
     for(var i=0;i<ls.length;i++)(function(el,delay){setTimeout(function(){el.classList.add('show')},delay)})(ls[i],2400+i*300);
     var td=2400+ls.length*300;
     setTimeout(function(){document.getElementById('bridge-text').classList.add('show')},td+200);
+    if(!EXPERIMENT_MODE)setTimeout(function(){document.getElementById('swipe-hint').classList.add('show');document.getElementById('reveal-dots').classList.add('show');},td+500);
     setTimeout(function(){document.getElementById('cta-row').classList.add('show')},td+600);
   });
 },
@@ -1224,31 +1371,122 @@ _heatmap:function(hg,mi,pos){
   }
 },
 _insights:function(ins){var ct=document.getElementById('insights');ct.innerHTML='';for(var i=0;i<ins.length;i++){var d=document.createElement('div');d.className='insight-line';d.innerHTML=ins[i].label?'<span class="insight-label">'+ins[i].label+'</span> '+ins[i].text:ins[i].text;ct.appendChild(d);}},
-_radar:function(e,r,v){
-  var cv=document.getElementById('radar-canvas'),w=260,h=240,dpr=Math.min(devicePixelRatio||1,2);
+_radar:function(vals,m){
+  var labels=['Coverage','Pace','Click reach','Range','Collection','Event resp.'];
+  // Actual player values and the max achievable for each axis
+  var playerVals=[m.coverage+'%',m.medianPause.toFixed(1)+'s',m.clickDistMedian+'px',m.maxDisp+'px',m.gemCollEff+'%',Math.round(vals[5]*100)+'%'];
+  var maxVals=['100%','0.3s','400px','560px','100%','100%'];
+  var minVals=['0%','5s+','0px','0px','0%','0%'];
+  var n=labels.length;
+  var cv=document.getElementById('radar-canvas'),w=320,h=310,dpr=Math.min(devicePixelRatio||1,2);
   cv.width=w*dpr;cv.height=h*dpr;cv.style.width=w+'px';cv.style.height=h+'px';
   var c=cv.getContext('2d');c.scale(dpr,dpr);
-  var cx2=w/2,cy2=h/2+6,rad=60;
-  var axes=[{a:-Math.PI/2,v:e},{a:-Math.PI/2+2*Math.PI/3,v:r},{a:-Math.PI/2+4*Math.PI/3,v:v}];
-  // Grid lines — white
-  c.beginPath();c.strokeStyle='rgba(255,255,255,0.15)';c.lineWidth=1;
-  for(var i=0;i<=3;i++){var ax=axes[i%3],x=cx2+Math.cos(ax.a)*rad,y=cy2+Math.sin(ax.a)*rad;i===0?c.moveTo(x,y):c.lineTo(x,y);}c.stroke();
-  for(var i=0;i<axes.length;i++){c.beginPath();c.moveTo(cx2,cy2);c.lineTo(cx2+Math.cos(axes[i].a)*rad,cy2+Math.sin(axes[i].a)*rad);c.strokeStyle='rgba(255,255,255,0.1)';c.stroke();}
-  c.beginPath();c.strokeStyle='rgba(255,255,255,0.08)';for(var i=0;i<=3;i++){var ax=axes[i%3],x=cx2+Math.cos(ax.a)*rad*.5,y=cy2+Math.sin(ax.a)*rad*.5;i===0?c.moveTo(x,y):c.lineTo(x,y);}c.stroke();
-  // Data shape
-  c.beginPath();for(var i=0;i<=3;i++){var ax=axes[i%3],r2=10+ax.v*(rad-10),x=cx2+Math.cos(ax.a)*r2,y=cy2+Math.sin(ax.a)*r2;i===0?c.moveTo(x,y):c.lineTo(x,y);}
-  c.fillStyle='rgba(127,95,48,0.2)';c.fill();c.strokeStyle='rgba(127,95,48,0.6)';c.lineWidth=1.5;c.stroke();
-  for(var i=0;i<axes.length;i++){var r2=10+axes[i].v*(rad-10);c.beginPath();c.arc(cx2+Math.cos(axes[i].a)*r2,cy2+Math.sin(axes[i].a)*r2,3.5,0,Math.PI*2);c.fillStyle='rgba(127,95,48,0.8)';c.fill();}
-  // Labels — larger, primary color
-  var fc=getComputedStyle(document.documentElement).getPropertyValue('--text-primary').trim()||'#2c3e3a';
-  c.font='bold 14px '+getComputedStyle(document.documentElement).getPropertyValue('--font-ui').trim();c.fillStyle=fc;
-  c.textAlign='center';c.fillText('Thorough ↔ Focused',cx2,18);
-  c.textAlign='left';c.fillText('Steady ↔',4,h-20);
-  c.fillText('Responsive',4,h-4);
-  c.textAlign='right';c.fillText('Deliberate ↔',w-4,h-20);
-  c.fillText('Fluid',w-4,h-4);
+  var cx2=w/2,cy2=h/2+4,rad=85;
+  var step=2*Math.PI/n;
+  var fc=getComputedStyle(document.documentElement).getPropertyValue('--text-primary').trim()||'#e0e8e5';
+  var sc2=getComputedStyle(document.documentElement).getPropertyValue('--text-secondary').trim()||'#b0c0ba';
+  var dimC=getComputedStyle(document.documentElement).getPropertyValue('--text-light').trim()||'#8a9e96';
+  var uiFont=getComputedStyle(document.documentElement).getPropertyValue('--font-ui').trim()||'system-ui';
+  // Outer ring = maximum achievable (the possibility space)
+  for(var ring=1;ring<=4;ring++){
+    c.beginPath();
+    var isOuter=ring===4,isMid=ring===2;
+    c.strokeStyle=isOuter?'rgba(255,255,255,0.25)':isMid?'rgba(255,255,255,0.12)':'rgba(255,255,255,0.06)';
+    c.lineWidth=isOuter?1.2:0.5;
+    if(isOuter)c.setLineDash([]);else c.setLineDash([2,3]);
+    var rr=rad*ring/4;
+    for(var i=0;i<=n;i++){var a=-Math.PI/2+step*(i%n);var x=cx2+Math.cos(a)*rr,y=cy2+Math.sin(a)*rr;i===0?c.moveTo(x,y):c.lineTo(x,y);}
+    c.stroke();c.setLineDash([]);
+  }
+  // Axis spokes
+  for(var i=0;i<n;i++){
+    var a=-Math.PI/2+step*i;
+    c.beginPath();c.moveTo(cx2,cy2);c.lineTo(cx2+Math.cos(a)*rad,cy2+Math.sin(a)*rad);
+    c.strokeStyle='rgba(255,255,255,0.08)';c.lineWidth=0.5;c.stroke();
+  }
+  // Player's data shape
+  c.beginPath();
+  for(var i=0;i<=n;i++){
+    var a=-Math.PI/2+step*(i%n);var v=vals[i%n];
+    var r2=6+v*(rad-6);
+    var x=cx2+Math.cos(a)*r2,y=cy2+Math.sin(a)*r2;
+    i===0?c.moveTo(x,y):c.lineTo(x,y);
+  }
+  c.fillStyle='rgba(200,160,96,0.18)';c.fill();
+  c.strokeStyle='rgba(200,160,96,0.7)';c.lineWidth=2;c.stroke();
+  // Data points
+  for(var i=0;i<n;i++){
+    var a=-Math.PI/2+step*i;var v=vals[i];
+    var r2=6+v*(rad-6);
+    c.beginPath();c.arc(cx2+Math.cos(a)*r2,cy2+Math.sin(a)*r2,4,0,Math.PI*2);
+    c.fillStyle='rgba(200,160,96,0.9)';c.fill();
+  }
+  // Labels: metric name + "value of max"
+  for(var i=0;i<n;i++){
+    var a=-Math.PI/2+step*i;
+    var lx=cx2+Math.cos(a)*(rad+26),ly=cy2+Math.sin(a)*(rad+26);
+    if(Math.abs(Math.cos(a))<0.15)c.textAlign='center';
+    else if(Math.cos(a)>0)c.textAlign='left';
+    else c.textAlign='right';
+    if(Math.sin(a)<-0.3)ly-=5;
+    if(Math.sin(a)>0.3)ly+=5;
+    c.font='bold 12px '+uiFont;c.fillStyle=fc;
+    c.fillText(labels[i],lx,ly);
+    c.font='11px '+uiFont;c.fillStyle=sc2;
+    c.fillText(playerVals[i]+' of '+maxVals[i],lx,ly+14);
+  }
 }
 };
+
+// ═══ DEMO MODE ═══
+var EXPERIMENT_MODE=window.location.search.indexOf('experiment')>-1;
+if(!EXPERIMENT_MODE){
+  document.getElementById('reveal-page-2').hidden=false;
+  document.getElementById('reveal-dots').hidden=false;
+  document.getElementById('swipe-hint').hidden=false;
+  // Dot indicator tracking
+  var scroller=document.getElementById('reveal-scroller');
+  var dots=document.querySelectorAll('.reveal-dot');
+  scroller.addEventListener('scroll',function(){
+    var pg=Math.round(scroller.scrollLeft/scroller.clientWidth);
+    for(var i=0;i<dots.length;i++)dots[i].classList.toggle('active',i===pg);
+  });
+}
+
+// Science card definitions: behavioral dimension → research parallel
+var SCIENCE_CARDS=[
+  {label:'Coverage',
+   obs:'How much of the island the player explored vs ignored',
+   why:'In foraging research, the tradeoff between exploiting a known patch and exploring new territory is one of the most studied decision patterns. High coverage suggests an exploration bias; low coverage with high gem counts suggests exploitation. This tradeoff appears in career decisions, organizational strategy, and investment behavior.'},
+  {label:'Decision pace',
+   obs:'Time between consecutive direction changes',
+   why:'The speed of repeated decisions under uncertainty is studied in reflection-impulsivity research. Fast decision-makers are not necessarily impulsive — when paired with high coverage, rapid pace indicates efficient scanning. When paired with low coverage, it may indicate reactive rather than planned movement.'},
+  {label:'Click distance',
+   obs:'How far from their current position the player clicked each time',
+   why:'Motor decision research shows that the distance people choose to commit to in a single action reflects their tolerance for uncertainty. Short clicks maintain control and allow correction; long clicks commit to a trajectory before seeing the result. This parallels risk-taking behavior in sequential decision tasks.'},
+  {label:'Displacement',
+   obs:'How far the player traveled from their starting point',
+   why:'Maximum displacement from origin, relative to total path length, distinguishes between directed and undirected movement. A high wandering index (long path, low displacement) indicates local search behavior. Low wandering index indicates goal-directed traversal. These patterns mirror how people navigate unfamiliar environments in wayfinding research.'},
+  {label:'Gem collection',
+   obs:'What proportion of nearby gems the player collected vs walked past',
+   why:'Walking past a visible reward to continue exploring is a direct behavioral measure of how the player weighs immediate gain against information-gathering. In behavioral economics, this maps to satisficing vs maximizing tendencies. Players who collect every gem they approach are optimizing; those who pass gems are prioritizing something else.'},
+  {label:'Event response',
+   obs:'How the player\'s speed and direction changed after the mist cleared and after the quake',
+   why:'Introducing a sudden environmental change and measuring the behavioral shift is a standard paradigm in stress-reactivity and cognitive flexibility research. The mist event tests curiosity (do they investigate new territory?). The quake tests loss response (do they recover lost gems or push forward?). The combination reveals whether novelty and disruption trigger the same or opposite responses.'}
+];
+
+function buildScienceCards(m){
+  var ct=document.getElementById('science-cards');
+  if(!ct)return;ct.innerHTML='';
+  for(var i=0;i<SCIENCE_CARDS.length;i++){
+    var sc=SCIENCE_CARDS[i];
+    var d=document.createElement('div');d.className='science-card';
+    d.innerHTML='<div class="science-card-label">'+sc.label+'</div>'
+      +'<div class="science-card-obs">'+sc.obs+'</div>'
+      +'<div class="science-card-why">'+sc.why+'</div>';
+    ct.appendChild(d);
+  }
+}
 
 // ═══ MAIN ═══
 generateMap();buildHexGrid();renderIsland();
@@ -1273,7 +1511,9 @@ generateMap();buildHexGrid();renderIsland();
     startTime=performance.now();elapsed=0;lastFrameT=0;lastTrackT=0;running=true;
     cloudRevealed=false;cloudActive=true;cloudOpacity=1;cloudCanvas=null;stormFired=false;
     shakeOff.x=0;shakeOff.y=0;darkenA=0;skyPhase=0;
-    trackerData={positions:[],dirChanges:[],gemsFound:[],forkChoices:[],cloudEvent:null,stormEvent:null,totalGems:0,duration:GAME_DURATION*1000,mapW:WORLD,mapH:WORLD};
+    trackerData={positions:[],dirChanges:[],gemsFound:[],forkChoices:[],cloudEvent:null,stormEvent:null,totalGems:0,duration:GAME_DURATION*1000,mapW:WORLD,mapH:WORLD,gemPositions:[]};
+    // Snapshot gem positions for post-hoc proximity analysis
+    for(var gi=0;gi<gems.length;gi++)trackerData.gemPositions.push({id:gems[gi].id,x:gems[gi].x,y:gems[gi].y,hex:gems[gi].hex});
     requestAnimationFrame(gameLoop);
   },900);}
   window.endGame=function(){firstPlay=false;
@@ -1293,21 +1533,23 @@ generateMap();buildHexGrid();renderIsland();
     tileMap=[];walkMap=[];generateMap();buildHexGrid();renderIsland();
     startGame();
   });
-  document.getElementById('btn-replay').addEventListener('click',function(){
-    // Reset reveal screen animations
+  function resetReveal(){
     document.querySelector('.heatmap-canvas').classList.remove('show');
     document.querySelector('.explore-stat').classList.remove('show');
     document.getElementById('reveal-headline').classList.remove('show');
     document.querySelector('.radar-canvas').classList.remove('show');
     document.getElementById('bridge-text').classList.remove('show');
     document.getElementById('cta-row').classList.remove('show');
+    var sh=document.getElementById('swipe-hint');if(sh)sh.classList.remove('show');
+    var rd=document.getElementById('reveal-dots');if(rd)rd.classList.remove('show');
     var ls=document.querySelectorAll('.insight-line');for(var i=0;i<ls.length;i++)ls[i].classList.remove('show');
-    // Reset to welcome screen with fresh map for a new player
     rng=mulberry32(Math.floor(Math.random()*100000));
     n1=makeNoise(16);n2=makeNoise(32);n3=makeNoise(64);
     tileMap=[];walkMap=[];generateMap();buildHexGrid();renderIsland();
     showScreen(welcomeScreen);
-  });
+  }
+  document.getElementById('btn-replay').addEventListener('click',resetReveal);
+  var r2=document.getElementById('btn-replay-2');if(r2)r2.addEventListener('click',resetReveal);
   document.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&(welcomeScreen.classList.contains('active')||tutorialScreen.classList.contains('active'))){e.preventDefault();if(welcomeScreen.classList.contains('active'))showTutorial();else startGame();}});
 })();
 </script>

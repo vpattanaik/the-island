@@ -22,9 +22,9 @@ The instrument is a single HTML file with no external dependencies. It requires 
 
 **Timed events.** Two events occur during the session at fixed intervals. Each briefly alters the play environment. Both events are described to participants in a pre-game tutorial.
 
-**Behavioral recording.** A tracker samples player position at 100ms intervals throughout the session. A calibration window at the start is excluded from analysis.
+**Behavioral recording.** A tracker samples player position at 100ms intervals throughout the session. Click targets, gem proximity events, and environmental responses are recorded alongside the position stream. A calibration window at the start is excluded from analysis.
 
-**Profile computation.** Recorded data is processed into a behavioral profile and presented to the participant after the session ends.
+**Profile computation.** Recorded data is processed into a behavioral profile across six dimensions and presented to the participant after the session ends. A six-axis radar chart shows where the player falls within the achievable range on each dimension.
 
 ### Seeding strategy
 
@@ -36,9 +36,18 @@ Subsequent sessions, initiated through replay or the tutorial skip option, gener
 
 The instrument is a single HTML file. Open `index.html` in any modern browser. To host it, enable GitHub Pages on this repository or place the file on any static web server.
 
+### Two modes
+
+The default view includes a second results page that explains the research parallels behind each measured dimension. This is designed for stakeholder demonstrations, where the goal is to show authorities what the instrument captures and why it matters.
+
+For research use, append `?experiment` to the URL. This hides the second page so that participants see only their behavioral profile, with no construct names or research framing exposed.
+
+- Stakeholder demo: the base URL (as linked above)
+- Participant access: append `?experiment` to the base URL
+
 ## Participant Access
 
-Distribute the game URL and this repository separately. Participants should receive only the game URL. If participants access this repository, its documentation, or the accompanying publication before playing, they may adjust their behavior in response to what they read. This would compromise measurement validity.
+Distribute the `?experiment` URL to participants, not the base URL or this repository. If participants access the base URL, this repository, its documentation, or the accompanying publication before playing, they may adjust their behavior in response to what they read. This would compromise measurement validity.
 
 ## Research Use
 
