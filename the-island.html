@@ -1,0 +1,1307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The Island</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root {
+  --ocean: #2e94b9; --ocean-deep: #1a2e28;
+  --text-primary: #e0e8e5; --text-secondary: #b0c0ba; --text-light: #8a9e96;
+  --bg-warm: #1a2820; --bg-reveal: #1e2c24; --accent: #c8a060;
+  --link: #70b8a0;
+  --gem-gold: #f0c040;
+  --font-serif: 'Georgia','Times New Roman',serif;
+  --font-ui: system-ui,-apple-system,'Segoe UI',sans-serif;
+  color-scheme: dark;
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;overflow:hidden;font-family:var(--font-serif);background:var(--ocean-deep);color:var(--text-primary);-webkit-tap-highlight-color:transparent;touch-action:none}
+.screen{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity 0.8s ease}
+.screen.active{opacity:1;pointer-events:auto}
+#welcome-screen{background:var(--bg-warm)}
+.welcome-content{text-align:center;padding:2rem;padding-left:max(2rem,env(safe-area-inset-left,0px));padding-right:max(2rem,env(safe-area-inset-right,0px));max-width:420px}
+.title{font-size:3rem;font-weight:400;color:var(--text-primary);letter-spacing:0.04em;margin-bottom:0.5rem}
+.subtitle{font-size:1.1rem;color:var(--text-secondary);margin-bottom:2.5rem;line-height:1.5}
+.btn-begin{display:inline-block;padding:0.9rem 3rem;font-family:var(--font-ui);font-size:1.1rem;font-weight:600;color:var(--ocean-deep);background:var(--text-primary);border:none;border-radius:2rem;cursor:pointer;transition:transform 0.2s;letter-spacing:0.03em}
+.btn-begin:hover{transform:scale(1.04)}
+.btn-begin:active{transform:scale(0.97)}
+.footer-note{margin-top:2rem;font-family:var(--font-ui);font-size:0.85rem;color:var(--text-light)}
+.credits{margin-top:0.8rem;font-family:var(--font-ui);font-size:0.78rem;color:var(--text-light)}
+.credits a{color:var(--link);text-decoration:none}
+.credits a:hover{text-decoration:underline}
+#game-screen{flex-direction:column;align-items:center;justify-content:center;background:#2a4a28}
+#game-canvas{display:block;cursor:pointer}
+#tutorial-screen{background:var(--bg-warm);overflow-y:auto;align-items:flex-start;justify-content:center}
+.tutorial-content{text-align:center;padding:2rem;padding-left:max(2rem,env(safe-area-inset-left,0px));padding-right:max(2rem,env(safe-area-inset-right,0px));padding-top:max(2rem,env(safe-area-inset-top,2rem));max-width:420px;margin:auto}
+.tutorial-title{font-size:1.4rem;font-weight:400;color:var(--text-primary);letter-spacing:0.04em;margin-bottom:1.5rem}
+.terrain-row{display:flex;flex-wrap:wrap;justify-content:center;gap:0.5rem 1rem;margin-bottom:1.5rem}
+.terrain-swatch{display:flex;align-items:center;gap:0.4rem;font-family:var(--font-ui);font-size:0.95rem;color:var(--text-secondary)}
+.terrain-dot{width:16px;height:16px;border-radius:50%;flex-shrink:0}
+.water-dot{width:16px;height:16px;border-radius:50%;flex-shrink:0;background:rgb(48,105,125)}
+.tut-items{text-align:left;margin:0 auto 1.5rem;max-width:340px}
+.tut-item{display:flex;align-items:center;gap:0.8rem;padding:0.5rem 0;font-size:0.95rem;color:var(--text-primary);line-height:1.5}
+.tut-player{width:18px;height:18px;border-radius:50%;background:#fffbe6;box-shadow:0 0 8px rgba(255,250,230,0.5);flex-shrink:0}
+.tut-gem{width:14px;height:14px;background:var(--gem-gold);transform:rotate(45deg);flex-shrink:0;border-radius:1px}
+.tut-icon{width:18px;height:18px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:0.8rem;color:var(--text-light)}
+.tut-mist{width:20px;height:14px;border-radius:8px;background:rgba(220,228,238,0.7);flex-shrink:0;filter:blur(1px)}
+.tut-quake{width:18px;height:3px;background:var(--text-secondary);flex-shrink:0;border-radius:1px;position:relative}
+.tut-quake::before,.tut-quake::after{content:'';position:absolute;width:100%;height:100%;background:inherit;border-radius:inherit}
+.tut-quake::before{top:-5px;transform:translateX(2px)}.tut-quake::after{top:5px;transform:translateX(-2px)}
+.skip-link{margin-top:1rem;font-family:var(--font-ui);font-size:0.82rem;color:var(--text-light)}
+.skip-link span{cursor:pointer;border-bottom:1px solid transparent;transition:border-color 0.2s}
+.skip-link span:hover{border-bottom-color:var(--text-light)}
+.event-banner{position:absolute;bottom:25%;left:50%;transform:translateX(-50%);background:rgba(20,35,28,0.92);color:#e0e8e5;padding:14px 32px;border-radius:24px;font-size:1.15rem;pointer-events:none;transition:opacity 0.8s;z-index:20;white-space:nowrap;letter-spacing:0.02em;box-shadow:0 2px 12px rgba(0,0,0,0.3)}
+.event-banner.hid{opacity:0}.event-banner.vis{opacity:1}
+#reveal-screen{background:var(--bg-reveal);overflow-y:auto;align-items:flex-start;justify-content:flex-start}
+.reveal-content{width:100%;max-width:540px;margin:0 auto;padding-block:2.5rem 3rem;padding-left:max(1.5rem,env(safe-area-inset-left,0px));padding-right:max(1.5rem,env(safe-area-inset-right,0px));padding-top:max(2.5rem,env(safe-area-inset-top,2.5rem));text-align:center}
+.reveal-headline{font-size:1.3rem;font-weight:400;color:var(--text-primary);margin-bottom:1.2rem;line-height:1.5;opacity:0;transition:opacity 0.8s ease}
+.reveal-headline.show{opacity:1}
+.heatmap-canvas{width:100%;max-width:440px;aspect-ratio:1;border-radius:12px;margin:0 auto 1rem;opacity:0;transition:opacity 1.2s ease}
+.heatmap-canvas.show{opacity:1}
+.explore-stat{font-family:var(--font-ui);font-size:0.88rem;color:var(--text-secondary);margin-bottom:1.5rem;opacity:0;transition:opacity 0.8s ease}
+.explore-stat.show{opacity:1}
+.insights{text-align:left;margin:0 auto 2rem;max-width:440px}
+.insight-line{font-size:0.95rem;line-height:1.6;color:var(--text-primary);padding:0.5rem 0;border-bottom:1px solid color-mix(in srgb,var(--text-primary),transparent 92%);opacity:0;transform:translateY(8px);transition:opacity 0.6s ease,transform 0.6s ease}
+.insight-line.show{opacity:1;transform:translateY(0)}
+.insight-line:last-child{border-bottom:none}
+.insight-label{display:inline-block;font-family:var(--font-ui);font-size:0.72rem;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:0.08em;margin-right:0.4rem}
+.radar-canvas{width:260px;height:240px;margin:0.5rem auto 1.5rem;opacity:0;transition:opacity 0.8s ease}
+.radar-canvas.show{opacity:1}
+.bridge-text{font-size:0.92rem;color:var(--text-secondary);line-height:1.7;text-align:left;max-width:440px;margin:0 auto 1.8rem;opacity:0;transition:opacity 0.8s ease}
+.bridge-text.show{opacity:1}
+.cta-row{display:flex;gap:0.8rem;justify-content:center;margin-bottom:1.5rem;opacity:0;transition:opacity 0.6s ease}
+.cta-row.show{opacity:1}
+.btn-cta{font-family:var(--font-ui);font-size:0.95rem;font-weight:600;padding:0.7rem 2rem;border-radius:2rem;border:none;cursor:pointer;transition:transform 0.2s;letter-spacing:0.02em}
+.btn-cta:hover{transform:scale(1.04)}
+.btn-cta:active{transform:scale(0.97)}
+.btn-replay{color:var(--ocean-deep);background:var(--text-primary)}
+.reveal-credits{font-family:var(--font-ui);font-size:0.78rem;color:var(--text-light);margin-top:0.5rem}
+.reveal-credits a{color:var(--link);text-decoration:none}
+.reveal-credits a:hover{text-decoration:underline}
+@media(max-width:768px){.title{font-size:2.2rem}.subtitle{font-size:1rem}.reveal-content{padding-left:max(1rem,env(safe-area-inset-left,0px));padding-right:max(1rem,env(safe-area-inset-right,0px))}.reveal-headline{font-size:1.15rem}.tutorial-title{font-size:1.2rem}.tut-item{font-size:0.9rem}}
+</style>
+</head>
+<body>
+
+<div id="welcome-screen" class="screen active">
+  <div class="welcome-content">
+    <h1 class="title">The Island</h1>
+    <p class="subtitle">A small island with hidden gems<br>Wander and see what you find</p>
+    <button id="btn-begin" class="btn-begin">Begin</button>
+    <p class="footer-note">Try it out — only takes 3 minutes</p>
+    <p class="credits">Developed by <a href="https://vpattanaik.github.io/" target="_blank" rel="noopener">Vishwajeet Pattanaik</a> &#183; <a href="https://cistup.iisc.ac.in/" target="_blank" rel="noopener">CiSTUP, IISc</a></p>
+  </div>
+</div>
+<div id="tutorial-screen" class="screen">
+  <div class="tutorial-content">
+    <h2 class="tutorial-title">How to play</h2>
+    <div class="terrain-row">
+      <span class="terrain-swatch"><span class="terrain-dot" style="background:rgb(130,195,75)"></span>Meadow</span>
+      <span class="terrain-swatch"><span class="terrain-dot" style="background:rgb(50,115,45)"></span>Trees</span>
+    </div>
+    <div class="terrain-row">
+      <span class="terrain-swatch"><span class="terrain-dot" style="background:rgb(155,148,130)"></span>Rocks</span>
+      <span class="terrain-swatch"><span class="terrain-dot" style="background:rgb(190,168,125)"></span>Ruins</span>
+      <span class="terrain-swatch"><span class="water-dot"></span>Water</span>
+    </div>
+    <div class="tut-items">
+      <div class="tut-item"><span class="tut-player"></span>This is you</div>
+      <div class="tut-item"><span class="tut-gem"></span>This is a gem</div>
+      <div class="tut-item"><span class="tut-icon"></span><span id="tut-action">Tap where you want to go — walk near gems to collect them</span></div>
+      <div class="tut-item"><span class="tut-icon"></span>Look around, see how many you can find</div>
+      <div class="tut-item"><span class="tut-mist"></span>You can't walk into the mist — wait for it to clear</div>
+      <div class="tut-item"><span class="tut-quake"></span>Beware of quakes — they can make you drop gems</div>
+    </div>
+    <button id="btn-start" class="btn-begin">Start</button>
+    <p class="skip-link"><span id="btn-skip">I've played before — skip</span></p>
+  </div>
+</div>
+<div id="game-screen" class="screen">
+  <canvas id="game-canvas"></canvas>
+  <div id="event-banner" class="event-banner hid"></div>
+</div>
+<div id="reveal-screen" class="screen">
+  <div class="reveal-content">
+    <canvas id="heatmap-canvas" class="heatmap-canvas"></canvas>
+    <p id="explore-stat" class="explore-stat"></p>
+    <h2 id="reveal-headline" class="reveal-headline"></h2>
+    <canvas id="radar-canvas" class="radar-canvas"></canvas>
+    <div id="insights" class="insights"></div>
+    <p id="bridge-text" class="bridge-text">This game watched how you explored &#8212; where you paused, what drew your attention, how you responded to changes &#8212; and built this profile from your movement alone. No questions asked.</p>
+    <div id="cta-row" class="cta-row">
+      <button id="btn-replay" class="btn-cta btn-replay">New game</button>
+    </div>
+    <p class="reveal-credits">Developed by <a href="https://vpattanaik.github.io/" target="_blank" rel="noopener">Vishwajeet Pattanaik</a> &#183; <a href="https://cistup.iisc.ac.in/" target="_blank" rel="noopener">CiSTUP, IISc</a></p>
+  </div>
+</div>
+
+<script>
+// ═══ FULL-SCREEN TERRAIN DESIGN ═══
+// No water boundary. Terrain fills the entire screen.
+// 4 terrain types, all visible and distinct:
+//   MEADOW (bright green) - open, comfortable, default
+//   FOREST (dark green)   - dense, sheltered, mysterious
+//   ROCKS  (grey-brown)   - elevated, sparse, exposed
+//   RUINS  (warm tan)     - curious, ancient, rewarding
+// Cloud covers NW quadrant (~25%) hiding RUINS zone
+// Start: center-south, equidistant from forest and rocks
+
+var GRID=80,TILE=10,WORLD=800;
+var PLAYER_SPEED=1.0,COLLECT_DIST=20;
+var HEX_R=80; // hex radius in pixels — gives ~50 cells, each a meaningful area
+var FPS=30,FRAME_MS=1e3/FPS,GAME_DURATION=180,TRACK_MS=100;
+var CLOUD_TIME=75,STORM_TIME=120,TOTAL_GEMS=60,GEMS_IN_CLOUD=5;
+
+var T={MEADOW:0,FOREST:1,ROCKS:2,RUINS:3};
+
+// ═══ SEEDED RNG ═══
+function mulberry32(s){return function(){s|=0;s=(s+0x6D2B79F5)|0;var t=Math.imul(s^(s>>>15),1|s);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296}}
+var rng=mulberry32(42);
+
+// ═══ NOISE ═══
+function makeNoise(sz){var g=[];for(var i=0;i<sz*sz;i++)g[i]=rng();return{sz:sz,g:g}}
+function sampleNoise(n,x,y){
+  var sx=x/10,sy=y/10,ix=Math.floor(sx)%n.sz,iy=Math.floor(sy)%n.sz;
+  if(ix<0)ix+=n.sz;if(iy<0)iy+=n.sz;
+  var fx=sx-Math.floor(sx),fy=sy-Math.floor(sy);
+  fx=fx*fx*(3-2*fx);fy=fy*fy*(3-2*fy);
+  var ix1=(ix+1)%n.sz,iy1=(iy+1)%n.sz;
+  var a=n.g[iy*n.sz+ix]*(1-fx)+n.g[iy*n.sz+ix1]*fx;
+  var b=n.g[iy1*n.sz+ix]*(1-fx)+n.g[iy1*n.sz+ix1]*fx;
+  return a*(1-fy)+b*fy;
+}
+var n1=makeNoise(16),n2=makeNoise(32),n3=makeNoise(64);
+
+// ═══ HEX GRID ═══
+// Pointy-top hexagons. Axial coordinates (q, r).
+var S3=Math.sqrt(3);
+function pxToHex(x,y){
+  var q=(S3/3*x-1/3*y)/HEX_R, r=(2/3*y)/HEX_R;
+  // Round to nearest hex
+  var s=-q-r;
+  var rq=Math.round(q),rr=Math.round(r),rs=Math.round(s);
+  var dq=Math.abs(rq-q),dr=Math.abs(rr-r),ds=Math.abs(rs-s);
+  if(dq>dr&&dq>ds)rq=-rr-rs;else if(dr>ds)rr=-rq-rs;
+  return rq+','+rr;
+}
+function hexToCenter(q,r){
+  return[HEX_R*(S3*q+S3/2*r), HEX_R*(1.5*r)];
+}
+function hexCorners(cx,cy){
+  var pts=[];
+  for(var i=0;i<6;i++){
+    var a=Math.PI/180*(60*i-30);
+    pts.push([cx+HEX_R*Math.cos(a), cy+HEX_R*Math.sin(a)]);
+  }
+  return pts;
+}
+// Build list of all hex cells that overlap the map
+var hexCells={},hexList=[];
+function buildHexGrid(){
+  hexCells={};hexList=[];
+  // Scan pixel grid to find all hex cells
+  for(var py=0;py<WORLD;py+=20)for(var px=0;px<WORLD;px+=20){
+    var key=pxToHex(px,py);
+    if(!hexCells[key]){
+      var parts=key.split(',');
+      var q=parseInt(parts[0]),r=parseInt(parts[1]);
+      var ctr=hexToCenter(q,r);
+      // Only include cells whose center is within or near the map
+      if(ctr[0]>-HEX_R&&ctr[0]<WORLD+HEX_R&&ctr[1]>-HEX_R&&ctr[1]<WORLD+HEX_R){
+        hexCells[key]={q:q,r:r,cx:ctr[0],cy:ctr[1],gems:0,visited:false};
+        hexList.push(key);
+      }
+    }
+  }
+}
+var visitedHexes=new Set();
+var playerHex='';
+
+// Draw hex grid on a canvas (used by both game render and reveal heatmap)
+function drawHexGrid(c,w,h,scale,alpha){
+  c.save();
+  c.strokeStyle='rgba(255,255,255,'+alpha+')';
+  c.lineWidth=1.5;
+  c.setLineDash([]);
+  for(var i=0;i<hexList.length;i++){
+    var cell=hexCells[hexList[i]];
+    var corners=hexCorners(cell.cx*scale,cell.cy*scale);
+    c.beginPath();
+    for(var j=0;j<6;j++){
+      j===0?c.moveTo(corners[j][0],corners[j][1]):c.lineTo(corners[j][0],corners[j][1]);
+    }
+    c.closePath();c.stroke();
+  }
+  c.setLineDash([]);
+  c.restore();
+}
+
+// ═══ TERRAIN GENERATION ═══
+// Full-screen terrain — no water, no SDF, everything is walkable.
+// Noise-based zones create organic, non-rectangular regions.
+var tileMap=[],walkMap=[];
+function generateMap(){
+  // Use two noise layers: n1 for large-scale biome, n2 for local variation
+  for(var r=0;r<GRID;r++){tileMap[r]=[];walkMap[r]=[];for(var c=0;c<GRID;c++){
+    walkMap[r][c]=1; // everything walkable
+    var tx=c,ty=r;
+    var v1=sampleNoise(n1,tx,ty); // 0-1, large blobs
+    var v2=sampleNoise(n2,tx,ty); // 0-1, medium detail
+    // Positional bias: gently push terrains toward regions
+    // NW tends toward ruins, NE toward rocks, S toward meadow, edges toward forest
+    var swBias=Math.max(0,1-Math.sqrt((tx-15)*(tx-15)+(ty-65)*(ty-65))/35);
+    var neBias=Math.max(0,1-Math.sqrt((tx-65)*(tx-65)+(ty-20)*(ty-20))/30);
+    var edgeBias=Math.min(tx,ty,GRID-1-tx,GRID-1-ty)/15;
+    edgeBias=Math.max(0,1-edgeBias); // 1 at edge, 0 deep inside
+    // Compute scores for each terrain
+    var sMeadow=v1*0.6+0.4-swBias*0.3-neBias*0.3-edgeBias*0.2;
+    var sForest=(1-v1)*0.5+v2*0.3+edgeBias*0.3;
+    var sRocks=neBias*0.5+v2*0.4+(1-v1)*0.2;
+    var sRuins=swBias*0.6+(1-v2)*0.3;
+    // Pick highest score
+    var best=sMeadow,bt=T.MEADOW;
+    if(sForest>best){best=sForest;bt=T.FOREST;}
+    if(sRocks>best){best=sRocks;bt=T.ROCKS;}
+    if(sRuins>best){best=sRuins;bt=T.RUINS;}
+    tileMap[r][c]=bt;
+  }}
+  // Add a small stream/path of lighter meadow through the center for visual interest
+  // (still walkable, just lighter color — handled in render)
+}
+
+// ═══ CLOUD SYSTEM ═══
+// Cloud covers NW quadrant - the RUINS area (~25% of land)
+var cloudTiles=[],cloudSet=new Set();
+var cloudActive=true,cloudFadeStart=0,cloudOpacity=1,cloudCanvas=null;
+
+function initCloud(){
+  cloudTiles=[];cloudSet=new Set();
+  for(var r=0;r<GRID;r++)for(var c=0;c<GRID;c++){
+    // Cloud fills NW corner with one smooth curved boundary
+    // Measure distance from the NW corner (0,0) — everything within
+    // a large radius is cloud, giving a quarter-circle frontier
+    var dist=Math.sqrt(c*c+r*r);
+    var threshold=36+Math.sin(c*0.3)*3+Math.cos(r*0.4)*2.5; // wobble for organic edge
+    if(dist<threshold){
+      cloudTiles.push([r,c]);
+      cloudSet.add(r+','+c);
+      walkMap[r][c]=0;
+    }
+  }
+}
+function clearCloud(el){
+  cloudActive=false;cloudFadeStart=performance.now();
+  for(var i=0;i<cloudTiles.length;i++){
+    var r=cloudTiles[i][0],c=cloudTiles[i][1];
+    walkMap[r][c]=1;
+  }
+  showBanner('The mist is lifting…');
+  trackerData.cloudEvent={t:el*1000,px:player.x,py:player.y,firstMoveT:null};
+}
+function buildCloudCanvas(){
+  cloudCanvas=document.createElement('canvas');
+  cloudCanvas.width=WORLD;cloudCanvas.height=WORLD;
+  var cc=cloudCanvas.getContext('2d');
+  // Solid opaque base so terrain is fully hidden
+  cc.fillStyle='rgba(220,228,238,0.9)';
+  for(var i=0;i<cloudTiles.length;i++){
+    var r=cloudTiles[i][0],c=cloudTiles[i][1];
+    cc.fillRect(c*TILE-2,r*TILE-2,TILE+4,TILE+4);
+  }
+  // Puff layers at multiple scales for volume
+  for(var pass=0;pass<4;pass++){
+    var alpha=[0.6,0.5,0.4,0.3][pass],rad=[20,28,14,8][pass],off=[0,2.5,5,7.5][pass];
+    cc.fillStyle='rgba(235,240,248,'+alpha+')';
+    for(var i=0;i<cloudTiles.length;i++){
+      var r=cloudTiles[i][0],c=cloudTiles[i][1];
+      var x=c*TILE+5+Math.sin(r*0.7+off)*5,y=r*TILE+5+Math.cos(c*0.6+off)*5;
+      cc.beginPath();cc.arc(x,y,rad+Math.sin(r*c+pass)*4,0,Math.PI*2);cc.fill();
+    }
+  }
+  // Bright highlights on top puffs
+  cc.fillStyle='rgba(255,255,255,0.4)';
+  for(var i=0;i<cloudTiles.length;i+=2){
+    var r=cloudTiles[i][0],c=cloudTiles[i][1];
+    cc.beginPath();cc.arc(c*TILE+3,r*TILE+1,10+Math.sin(r+c)*3,0,Math.PI*2);cc.fill();
+  }
+  // Heavy blur for softness
+  cc.filter='blur(16px)';cc.drawImage(cloudCanvas,0,0);
+  cc.filter='blur(12px)';cc.drawImage(cloudCanvas,0,0);
+  cc.filter='none';
+}
+function drawCloud(ctx2,now){
+  if(!cloudActive&&cloudOpacity<=0)return;
+  if(!cloudActive)cloudOpacity=Math.max(0,1-(now-cloudFadeStart)/4000);
+  if(cloudOpacity<=0)return;
+  if(!cloudCanvas)buildCloudCanvas();
+  ctx2.save();ctx2.globalAlpha=cloudOpacity*0.85;
+  ctx2.drawImage(cloudCanvas,0,0);ctx2.restore();
+}
+
+// ═══ FORK ZONES ═══
+// Fork 1: center of main island where path splits toward FOREST (west) or ROCKS (east)
+// Fork 2: northern ridge where path splits toward NW (cloud/ruins) or NE (rocks)
+var FORKS=[];
+function initForks(){
+  // Find actual fork points from terrain
+  // Fork 1: around center, meadow area splitting west(forest) vs east(rocks)
+  FORKS=[
+    {id:'fork1',
+     zone:{x1:340,y1:340,x2:440,y2:420},
+     exits:[{name:'forest',x1:260,y1:340,x2:340,y2:440},{name:'rocks',x1:440,y1:280,x2:540,y2:380}],
+     entered:false,enterTime:0,resolved:false},
+    {id:'fork2',
+     zone:{x1:300,y1:280,x2:400,y2:340},
+     exits:[{name:'ruins',x1:200,y1:200,x2:320,y2:300},{name:'ridge',x1:400,y1:220,x2:500,y2:320}],
+     entered:false,enterTime:0,resolved:false}
+  ];
+}
+function resetForks(){for(var i=0;i<FORKS.length;i++){FORKS[i].entered=false;FORKS[i].enterTime=0;FORKS[i].resolved=false;}}
+function inRect(px,py,r){return px>=r.x1&&px<=r.x2&&py>=r.y1&&py<=r.y2;}
+
+// ═══ RENDER TERRAIN ═══
+var islandCanvas,islandCtx;
+var COLORS={};
+COLORS[T.MEADOW] = {base:[130,195,75],v:22};
+COLORS[T.FOREST] = {base:[50,115,45],v:18};
+COLORS[T.ROCKS]  = {base:[155,148,130],v:16};
+COLORS[T.RUINS]  = {base:[190,168,125],v:14};
+
+function renderIsland(){
+  islandCanvas=document.createElement('canvas');
+  islandCanvas.width=WORLD;islandCanvas.height=WORLD;
+  islandCtx=islandCanvas.getContext('2d');
+  var c=islandCtx;
+
+  // Draw terrain as soft circles instead of hard rectangles
+  // This avoids the tile grid showing through, especially at forest edges
+  for(var r=0;r<GRID;r++)for(var cl=0;cl<GRID;cl++){
+    var t=tileMap[r][cl];
+    var col=COLORS[t];
+    var nv=sampleNoise(n3,cl*2,r*2);
+    var R=Math.round(col.base[0]+(nv-.5)*col.v*2);
+    var G=Math.round(col.base[1]+(nv-.5)*col.v*2);
+    var B=Math.round(col.base[2]+(nv-.5)*col.v*2);
+    c.fillStyle='rgb('+R+','+G+','+B+')';
+    // Draw slightly oversized soft circle per tile — overlaps blend naturally
+    c.beginPath();
+    c.arc(cl*TILE+5,r*TILE+5,TILE*0.85,0,Math.PI*2);
+    c.fill();
+  }
+
+  // Blur to smooth everything into a continuous field
+  c.filter='blur(5px)';
+  c.drawImage(islandCanvas,0,0);
+  c.filter='blur(3px)';
+  c.drawImage(islandCanvas,0,0);
+  c.filter='none';
+
+  // Restore color saturation with a light second pass
+  c.globalAlpha=0.3;
+  for(var r=0;r<GRID;r++)for(var cl=0;cl<GRID;cl++){
+    var t=tileMap[r][cl];
+    var col=COLORS[t];
+    var nv=sampleNoise(n3,cl*2,r*2);
+    var R=Math.round(col.base[0]+(nv-.5)*col.v*2);
+    var G=Math.round(col.base[1]+(nv-.5)*col.v*2);
+    var B=Math.round(col.base[2]+(nv-.5)*col.v*2);
+    c.fillStyle='rgb('+R+','+G+','+B+')';
+    c.beginPath();
+    c.arc(cl*TILE+5,r*TILE+5,TILE*0.75,0,Math.PI*2);
+    c.fill();
+  }
+  c.globalAlpha=1.0;
+
+  // Final soft pass
+  c.filter='blur(2px)';
+  c.drawImage(islandCanvas,0,0);
+  c.filter='none';
+
+  // Cartoony details per terrain type
+  var detailRng=mulberry32(123);
+
+  // FOREST: trees overflow tile boundaries for organic edges
+  // First pass: undergrowth that bleeds across tile borders
+  for(var r=0;r<GRID;r++)for(var cl=0;cl<GRID;cl++){
+    if(tileMap[r][cl]!==T.FOREST)continue;
+    // Check if this is a border tile (neighbor is not forest)
+    var isBorder=false;
+    if(r>0&&tileMap[r-1][cl]!==T.FOREST)isBorder=true;
+    if(r<GRID-1&&tileMap[r+1][cl]!==T.FOREST)isBorder=true;
+    if(cl>0&&tileMap[r][cl-1]!==T.FOREST)isBorder=true;
+    if(cl<GRID-1&&tileMap[r][cl+1]!==T.FOREST)isBorder=true;
+    // Border tiles get extra undergrowth spilling outward
+    if(isBorder){
+      for(var bi=0;bi<3;bi++){
+        var bx=cl*TILE+5+(detailRng()-.5)*18,by=r*TILE+5+(detailRng()-.5)*18;
+        var bsz=5+detailRng()*6;
+        c.fillStyle='rgba(60,100,42,0.25)';
+        c.beginPath();c.arc(bx,by,bsz,0,Math.PI*2);c.fill();
+      }
+    }
+  }
+  // Second pass: tree canopy circles — larger for readability
+  for(var r=0;r<GRID;r++)for(var cl=0;cl<GRID;cl++){
+    if(tileMap[r][cl]!==T.FOREST)continue;
+    if(detailRng()>.5)continue;
+    var tx=cl*TILE+5+(detailRng()-.5)*12,ty=r*TILE+5+(detailRng()-.5)*12;
+    var sz=7+detailRng()*8;
+    c.fillStyle='rgba(25,50,20,0.3)';
+    c.beginPath();c.arc(tx+2,ty+3,sz+1.5,0,Math.PI*2);c.fill();
+    var gv=Math.round(70+detailRng()*60);
+    c.fillStyle='rgb('+Math.round(30+detailRng()*30)+','+gv+','+Math.round(22+detailRng()*25)+')';
+    c.beginPath();c.arc(tx,ty,sz,0,Math.PI*2);c.fill();
+    c.fillStyle='rgba(150,210,90,0.3)';
+    c.beginPath();c.arc(tx-sz*.25,ty-sz*.3,sz*.45,0,Math.PI*2);c.fill();
+  }
+
+  // MEADOW: small flowers / grass tufts
+  for(var r=0;r<GRID;r++)for(var cl=0;cl<GRID;cl++){
+    if(tileMap[r][cl]!==T.MEADOW)continue;
+    if(detailRng()>.7)continue;
+    var tx=cl*TILE+detailRng()*9,ty=r*TILE+detailRng()*9;
+    // Grass tuft
+    c.fillStyle='rgba(100,170,60,0.5)';
+    c.beginPath();c.arc(tx,ty,2,0,Math.PI*2);c.fill();
+    if(detailRng()>.7){
+      // Flower dot
+      var fc=['#e07050','#c084dc','#ffffff','#e88aaf'][Math.floor(detailRng()*4)];
+      c.fillStyle=fc;
+      c.beginPath();c.arc(tx,ty,1.5,0,Math.PI*2);c.fill();
+    }
+  }
+
+  // ROCKS: angular cones with companion stones
+  for(var r=0;r<GRID;r++)for(var cl=0;cl<GRID;cl++){
+    if(tileMap[r][cl]!==T.ROCKS)continue;
+    if(detailRng()>.3)continue;
+    var tx=cl*TILE+5+(detailRng()-.5)*10,ty=r*TILE+5+(detailRng()-.5)*10;
+    var sz=10+detailRng()*10;
+    // Shadow
+    c.fillStyle='rgba(60,55,45,0.35)';
+    c.beginPath();c.moveTo(tx+2,ty-sz+3);c.lineTo(tx+sz+2,ty+sz*.55+3);c.lineTo(tx-sz*.9+2,ty+sz*.6+3);c.closePath();c.fill();
+    // Main cone
+    c.fillStyle='rgba(110,105,88,0.85)';
+    c.beginPath();c.moveTo(tx,ty-sz);c.lineTo(tx+sz*.9,ty+sz*.5);c.lineTo(tx-sz*.8,ty+sz*.6);c.closePath();c.fill();
+    // Light face
+    c.fillStyle='rgba(200,195,178,0.35)';
+    c.beginPath();c.moveTo(tx,ty-sz);c.lineTo(tx+sz*.35,ty);c.lineTo(tx-sz*.3,ty-sz*.15);c.closePath();c.fill();
+    // Companion stone
+    if(detailRng()>.35){
+      var ox=tx+sz*.7*(detailRng()>.5?1:-1),oy=ty+detailRng()*5;
+      var sz2=3+detailRng()*4;
+      c.fillStyle='rgba(135,130,115,0.7)';
+      c.beginPath();c.moveTo(ox,oy-sz2);c.lineTo(ox+sz2*.7,oy+sz2*.4);c.lineTo(ox-sz2*.6,oy+sz2*.5);c.closePath();c.fill();
+    }
+  }
+
+  // RUINS: larger brick footprints with shadow
+  for(var r=0;r<GRID;r++)for(var cl=0;cl<GRID;cl++){
+    if(tileMap[r][cl]!==T.RUINS)continue;
+    if(detailRng()>.5)continue;
+    var tx=cl*TILE+2+detailRng()*4,ty=r*TILE+2+detailRng()*4;
+    var sw=6+detailRng()*5,sh=4+detailRng()*4;
+    // Shadow
+    c.fillStyle='rgba(100,85,55,0.2)';
+    c.fillRect(tx+1.5,ty+2,sw,sh);
+    // Brick wall
+    c.fillStyle='rgba(175,152,112,0.7)';
+    c.fillRect(tx,ty,sw,sh);
+    c.strokeStyle='rgba(140,118,82,0.5)';c.lineWidth=0.8;c.strokeRect(tx,ty,sw,sh);
+    // Brick lines
+    if(sh>5){c.strokeStyle='rgba(130,110,78,0.3)';c.lineWidth=0.4;c.beginPath();c.moveTo(tx,ty+sh*.45);c.lineTo(tx+sw,ty+sh*.45);c.stroke();}
+    // Second brick nearby
+    if(detailRng()>.45){
+      var tx2=tx+sw*.3+detailRng()*2,ty2=ty+sh+1+detailRng()*2;
+      var sw2=5+detailRng()*4,sh2=3+detailRng()*3;
+      c.fillStyle='rgba(165,142,105,0.6)';
+      c.fillRect(tx2,ty2,sw2,sh2);
+      c.strokeStyle='rgba(135,115,80,0.4)';c.lineWidth=0.6;c.strokeRect(tx2,ty2,sw2,sh2);
+    }
+  }
+
+  // ═══ WATER FEATURES ═══
+  var wc=c;
+  var PCX=55*TILE,PCY=56*TILE;
+
+  function pondShape(ctx,cx,cy,baseR){
+    ctx.beginPath();
+    for(var a=0;a<Math.PI*2;a+=0.04){
+      // Gentle wobble — low frequencies only, no sharp notches
+      var r=baseR+Math.sin(a*2.1+0.5)*baseR*0.12+Math.cos(a*3.4)*baseR*0.07;
+      var px=cx+Math.cos(a)*r,py=cy+Math.sin(a)*r*0.85;
+      a===0?ctx.moveTo(px,py):ctx.lineTo(px,py);
+    }
+    ctx.closePath();
+  }
+
+  // Stream as filled shape with varying width
+  // Build two edge paths offset from center spine
+  var spine=[
+    [WORLD+5,0],[76*TILE,4*TILE],[70*TILE,10*TILE],
+    [64*TILE,16*TILE],[59*TILE,22*TILE],[54*TILE,28*TILE],
+    [49*TILE,33*TILE],[46*TILE,38*TILE],[44*TILE,43*TILE],
+    [46*TILE,47*TILE],[50*TILE,51*TILE],[PCX-20,PCY-25]
+  ];
+  // Interpolate spine into smooth points
+  var pts=[];
+  for(var i=0;i<spine.length-1;i++){
+    var steps=12;
+    for(var s=0;s<steps;s++){
+      var t=s/steps;
+      pts.push([spine[i][0]*(1-t)+spine[i+1][0]*t, spine[i][1]*(1-t)+spine[i+1][1]*t]);
+    }
+  }
+  pts.push(spine[spine.length-1]);
+  // Compute normals and build left/right banks
+  var leftBank=[],rightBank=[];
+  for(var i=0;i<pts.length;i++){
+    var prev=pts[Math.max(0,i-1)],next=pts[Math.min(pts.length-1,i+1)];
+    var dx=next[0]-prev[0],dy=next[1]-prev[1];
+    var len=Math.sqrt(dx*dx+dy*dy)||1;
+    var nx=-dy/len,ny=dx/len;
+    // Width varies: narrow at top (source), widens toward pond
+    var w=4+i/pts.length*10+Math.sin(i*0.4)*2;
+    leftBank.push([pts[i][0]+nx*w, pts[i][1]+ny*w]);
+    rightBank.push([pts[i][0]-nx*w, pts[i][1]-ny*w]);
+  }
+
+  // Draw stream: dark bank edge → water body
+  wc.save();
+  // Muddy bank (wider)
+  wc.beginPath();
+  for(var i=0;i<leftBank.length;i++){var p=leftBank[i];i===0?wc.moveTo(p[0]-3,p[1]-3):wc.lineTo(p[0]-3,p[1]-3);}
+  for(var i=rightBank.length-1;i>=0;i--){var p=rightBank[i];wc.lineTo(p[0]+3,p[1]+3);}
+  wc.closePath();
+  wc.fillStyle='rgba(100,105,70,0.3)';wc.fill();
+  // Water fill — muted teal, sits in the landscape
+  wc.beginPath();
+  for(var i=0;i<leftBank.length;i++){var p=leftBank[i];i===0?wc.moveTo(p[0],p[1]):wc.lineTo(p[0],p[1]);}
+  for(var i=rightBank.length-1;i>=0;i--){var p=rightBank[i];wc.lineTo(p[0],p[1]);}
+  wc.closePath();
+  wc.fillStyle='rgba(55,110,125,0.88)';wc.fill();
+  // Subtle center shimmer — not bright
+  wc.strokeStyle='rgba(90,150,160,0.25)';wc.lineWidth=1.5;wc.lineCap='round';
+  wc.beginPath();
+  for(var i=0;i<pts.length;i+=3){i===0?wc.moveTo(pts[i][0],pts[i][1]):wc.lineTo(pts[i][0],pts[i][1]);}
+  wc.stroke();
+  wc.restore();
+
+  // Pond: shore ring → opaque water → subtle depth variation
+  wc.save();
+  // Shore ring
+  pondShape(wc,PCX,PCY,78);
+  wc.fillStyle='rgba(110,108,75,0.3)';wc.fill();
+  // Reeds/grass tufts at shore
+  var reedsRng=mulberry32(456);
+  for(var a=0;a<Math.PI*2;a+=0.12){
+    var r=68+Math.sin(a*3.3)*12+reedsRng()*6;
+    var rx=PCX+Math.cos(a)*r,ry=PCY+Math.sin(a)*r*0.82;
+    if(reedsRng()>0.4){
+      wc.fillStyle='rgba(75,120,48,0.55)';
+      wc.beginPath();wc.arc(rx,ry,2.5+reedsRng()*2,0,Math.PI*2);wc.fill();
+    }
+  }
+  // Water body — high opacity
+  pondShape(wc,PCX,PCY,62);
+  var pgr=wc.createRadialGradient(PCX,PCY,5,PCX,PCY,62);
+  pgr.addColorStop(0,'rgba(40,90,115,0.95)');
+  pgr.addColorStop(0.4,'rgba(48,105,125,0.92)');
+  pgr.addColorStop(0.8,'rgba(58,120,138,0.88)');
+  pgr.addColorStop(1,'rgba(72,135,148,0.75)');
+  wc.fillStyle=pgr;wc.fill();
+  // Subtle lighter patches (not ellipses — just soft circles)
+  wc.fillStyle='rgba(90,170,195,0.15)';
+  for(var i=0;i<5;i++){
+    var pa=reedsRng()*Math.PI*2,pd=reedsRng()*35;
+    wc.beginPath();wc.arc(PCX+Math.cos(pa)*pd,PCY+Math.sin(pa)*pd*0.82,8+reedsRng()*8,0,Math.PI*2);wc.fill();
+  }
+  wc.restore();
+
+  // Small pool in SW
+  wc.save();
+  var p2x=36*TILE,p2y=67*TILE;
+  pondShape(wc,p2x,p2y,25);
+  wc.fillStyle='rgba(110,105,75,0.25)';wc.fill();
+  pondShape(wc,p2x,p2y,20);
+  var p2g=wc.createRadialGradient(p2x,p2y,2,p2x,p2y,20);
+  p2g.addColorStop(0,'rgba(42,88,112,0.92)');
+  p2g.addColorStop(1,'rgba(60,120,138,0.7)');
+  wc.fillStyle=p2g;wc.fill();
+  wc.restore();
+
+  // Vegetation around pond — trees, bushes, tall grass
+  var vegRng=mulberry32(789);
+  // Stream spine for nearStream check (used by all vegetation placement)
+  var streamSpine=[
+    [WORLD+5,0],[76*TILE,4*TILE],[70*TILE,10*TILE],
+    [64*TILE,16*TILE],[59*TILE,22*TILE],[54*TILE,28*TILE],
+    [49*TILE,33*TILE],[46*TILE,38*TILE],[44*TILE,43*TILE],
+    [46*TILE,47*TILE],[50*TILE,51*TILE],[PCX-20,PCY-25]
+  ];
+  function nearStream(px,py){
+    for(var si=0;si<streamSpine.length;si++){
+      var dx=px-streamSpine[si][0],dy=py-streamSpine[si][1];
+      if(dx*dx+dy*dy<900)return true;
+    }
+    return false;
+  }
+
+  // Vegetation around main pond — varied, natural, not a perfect circle
+  // Multiple irregular clusters rather than a uniform ring
+  for(var a=0;a<Math.PI*2;a+=0.12+vegRng()*0.1){
+    var baseDist=60+Math.sin(a*2.3)*8+vegRng()*10;
+    // Skip the area where stream enters (top of pond)
+    if(a>4.5&&a<5.5)continue;
+    // 1-3 elements per cluster at varied distances
+    var clusterN=1+Math.floor(vegRng()*3);
+    for(var ci=0;ci<clusterN;ci++){
+      var dist=baseDist+ci*6+(vegRng()-.5)*8;
+      var aOff=(vegRng()-.5)*0.08;
+      var vx=PCX+Math.cos(a+aOff)*dist,vy=PCY+Math.sin(a+aOff)*dist*0.85;
+      if(nearStream(vx,vy))continue;
+      if(vegRng()>0.35){
+        var tsz=4+vegRng()*6;
+        wc.fillStyle='rgba(30,55,22,0.3)';
+        wc.beginPath();wc.arc(vx+1,vy+2,tsz+1,0,Math.PI*2);wc.fill();
+        var tg=Math.round(70+vegRng()*50);
+        wc.fillStyle='rgb('+Math.round(35+vegRng()*25)+','+tg+','+Math.round(25+vegRng()*20)+')';
+        wc.beginPath();wc.arc(vx,vy,tsz,0,Math.PI*2);wc.fill();
+        wc.fillStyle='rgba(150,210,90,0.2)';
+        wc.beginPath();wc.arc(vx-tsz*.25,vy-tsz*.25,tsz*.3,0,Math.PI*2);wc.fill();
+      } else {
+        var bsz=3+vegRng()*3;
+        wc.fillStyle='rgba(65,115,40,0.45)';
+        wc.beginPath();wc.arc(vx,vy,bsz,0,Math.PI*2);wc.fill();
+      }
+    }
+  }
+  // Scattered bushes between pond and stream
+  for(var i=0;i<12;i++){
+    var bx=PCX-40+vegRng()*80,by=PCY-100+vegRng()*70;
+    if(nearStream(bx,by))continue;
+    var bsz=4+vegRng()*5;
+    wc.fillStyle='rgba(55,105,35,0.4)';
+    wc.beginPath();wc.arc(bx,by,bsz,0,Math.PI*2);wc.fill();
+    wc.fillStyle='rgba(130,190,80,0.2)';
+    wc.beginPath();wc.arc(bx-1,by-1,bsz*.4,0,Math.PI*2);wc.fill();
+  }
+  // Trees around small pool — tight
+  for(var a=0;a<Math.PI*2;a+=0.35){
+    var dist=20+vegRng()*10;
+    var vx=p2x+Math.cos(a)*dist,vy=p2y+Math.sin(a)*dist*0.8;
+    var tsz=4+vegRng()*5;
+    wc.fillStyle='rgba(30,55,22,0.25)';
+    wc.beginPath();wc.arc(vx+1,vy+2,tsz+1,0,Math.PI*2);wc.fill();
+    var tg=Math.round(75+vegRng()*45);
+    wc.fillStyle='rgb('+Math.round(40+vegRng()*20)+','+tg+','+Math.round(28+vegRng()*18)+')';
+    wc.beginPath();wc.arc(vx,vy,tsz,0,Math.PI*2);wc.fill();
+  }
+
+  // Blur the water features slightly for blending
+  wc.save();
+  wc.filter='blur(2px)';wc.globalAlpha=0.5;wc.drawImage(islandCanvas,0,0);
+  wc.filter='none';wc.globalAlpha=1.0;
+  wc.restore();
+
+  // Hex grid overlay — visible but not dominant
+  drawHexGrid(c,WORLD,WORLD,1,0.3);
+}
+
+// Mark water features as unwalkable after rendering
+function markWaterUnwalkable(){
+  // Pond — tiles within the pond shape
+  var pcr=55,pcc=56,pondR=6; // in tile coords, radius ~6 tiles
+  for(var r=0;r<GRID;r++)for(var c=0;c<GRID;c++){
+    // Main pond
+    var dx=(c-pcr)/6.5,dy=(r-pcc)/5.5;
+    if(dx*dx+dy*dy<1.0)walkMap[r][c]=0;
+    // Small pool
+    var dx2=(c-36)/2.2,dy2=(r-67)/1.8;
+    if(dx2*dx2+dy2*dy2<1.0)walkMap[r][c]=0;
+  }
+  // Stream — mark tiles near the spine as unwalkable
+  var spine=[
+    [WORLD+5,0],[76*TILE,4*TILE],[70*TILE,10*TILE],
+    [64*TILE,16*TILE],[59*TILE,22*TILE],[54*TILE,28*TILE],
+    [49*TILE,33*TILE],[46*TILE,38*TILE],[44*TILE,43*TILE],
+    [46*TILE,47*TILE],[50*TILE,51*TILE],[530,535]
+  ];
+  // Interpolate spine
+  for(var si=0;si<spine.length-1;si++){
+    for(var t=0;t<1;t+=0.05){
+      var sx=spine[si][0]*(1-t)+spine[si+1][0]*t;
+      var sy=spine[si][1]*(1-t)+spine[si+1][1]*t;
+      var tc=Math.floor(sx/TILE),tr=Math.floor(sy/TILE);
+      if(tr>=0&&tr<GRID&&tc>=0&&tc<GRID)walkMap[tr][tc]=0;
+    }
+  }
+}
+
+// ═══ GEMS (hex-cell clustered) ═══
+var firstPlay=true;
+var gems=[],collectedCount=0;
+function placeGems(){
+  gems=[];collectedCount=0;visitedHexes=new Set();playerHex='';
+  var gemRng=firstPlay?mulberry32(999):mulberry32(Math.floor(Math.random()*100000));
+
+  // Build walkable tiles per hex cell
+  var cellTiles={};
+  for(var r=0;r<GRID;r++)for(var c=0;c<GRID;c++){
+    if(!walkMap[r][c])continue;
+    var px=c*TILE+5,py=r*TILE+5;
+    var key=pxToHex(px,py);
+    if(!cellTiles[key])cellTiles[key]=[];
+    cellTiles[key].push([px,py]);
+  }
+
+  // Assign gem counts per cell — clustered distribution
+  // ~40% cells get gems, ~15% get rich clusters
+  var gemKeys=hexList.filter(function(k){return cellTiles[k]&&cellTiles[k].length>3;});
+  // Shuffle
+  for(var i=gemKeys.length-1;i>0;i--){var j=(gemRng()*i)|0;var tmp=gemKeys[i];gemKeys[i]=gemKeys[j];gemKeys[j]=tmp;}
+
+  var id=0,totalPlaced=0;
+  for(var i=0;i<gemKeys.length&&totalPlaced<TOTAL_GEMS+GEMS_IN_CLOUD;i++){
+    var key=gemKeys[i];
+    var cell=hexCells[key];
+    if(!cell)continue;
+    var isCloud=cloudSet.has(Math.floor(cell.cy/TILE)+','+Math.floor(cell.cx/TILE));
+    var roll=gemRng();
+    var count=0;
+    if(roll<0.15)count=4+Math.floor(gemRng()*3);  // rich: 4-6
+    else if(roll<0.45)count=1+Math.floor(gemRng()*2); // modest: 1-2
+    // else: empty
+    if(count===0)continue;
+    // Pick random walkable tiles in this cell
+    var tiles=cellTiles[key];
+    for(var ti=tiles.length-1;ti>0;ti--){var j=(gemRng()*ti)|0;var tmp=tiles[ti];tiles[ti]=tiles[j];tiles[j]=tmp;}
+    for(var gi=0;gi<count&&gi<tiles.length&&totalPlaced<TOTAL_GEMS+GEMS_IN_CLOUD;gi++){
+      gems.push({id:id++,x:tiles[gi][0],y:tiles[gi][1],hex:key,collected:false,revealed:false,opacity:0,sparkle:0});
+      totalPlaced++;
+    }
+    cell.gems=count;
+  }
+
+  // Auto-reveal gems in the starting hex cell after a short delay
+  var startHex=pxToHex(player.x,player.y);
+  setTimeout(function(){
+    visitedHexes.add(startHex);
+    playerHex=startHex;
+    for(var i=0;i<gems.length;i++){
+      if(gems[i].hex===startHex)gems[i].revealed=true;
+    }
+  },2000);
+}
+
+// ═══ PLAYER ═══
+var player={x:380,y:580,targetX:380,targetY:580,moving:false,frozen:false};
+function isWalkable(x,y){var c=Math.floor(x/TILE),r=Math.floor(y/TILE);if(r<0||r>=GRID||c<0||c>=GRID)return false;return walkMap[r][c]===1;}
+function movePlayer(){
+  if(player.frozen||!player.moving)return;
+  var dx=player.targetX-player.x,dy=player.targetY-player.y,dist=Math.sqrt(dx*dx+dy*dy);
+  if(dist<PLAYER_SPEED){player.x=player.targetX;player.y=player.targetY;player.moving=false;return;}
+  var nx=player.x+dx/dist*PLAYER_SPEED,ny=player.y+dy/dist*PLAYER_SPEED;
+  if(isWalkable(nx,ny)){player.x=nx;player.y=ny;}
+  else if(isWalkable(nx,player.y))player.x=nx;
+  else if(isWalkable(player.x,ny))player.y=ny;
+  else player.moving=false;
+}
+
+// ═══ EVENTS ═══
+var cloudRevealed=false,stormFired=false;
+var shakeOff={x:0,y:0},shakeEnd=0,darkenA=0,darkenEnd=0;
+// Sky color shifts toward sunset as game progresses (ambient time cue)
+var skyPhase=0;
+
+function fireStorm(el){
+  stormFired=true;var now=performance.now();shakeEnd=now+1500;darkenEnd=now+3000;darkenA=.01;
+  player.frozen=true;setTimeout(function(){player.frozen=false},1500);
+  // Drop ~20% of collected gems — player was warned in tutorial
+  var lose=Math.max(1,Math.round(collectedCount*.2));
+  collectedCount=Math.max(0,collectedCount-lose);
+  var stormRng=mulberry32(777);
+  var scatteredIds=[];
+  for(var i=0;i<Math.min(3,lose);i++){
+    var a=Math.PI*2*i/3+stormRng()*.5,dst=18+stormRng()*22;
+    var gx=player.x+Math.cos(a)*dst,gy=player.y+Math.sin(a)*dst;
+    if(isWalkable(gx,gy)){var gid=gems.length;var hk=pxToHex(gx,gy);gems.push({id:gid,x:gx,y:gy,hex:hk,collected:false,revealed:true,opacity:1,sparkle:0});scatteredIds.push(gid);}
+  }
+  trackerData.stormEvent={t:el*1000,px:player.x,py:player.y,gemsLost:lose,scatteredIds:scatteredIds,postPositions:[]};
+}
+
+function showBanner(text){var el=document.getElementById('event-banner');if(!el)return;el.textContent=text;el.classList.remove('hid');el.classList.add('vis');setTimeout(function(){el.classList.remove('vis');el.classList.add('hid');},7000);}
+
+// ═══ TRACKER DATA ═══
+var trackerData={positions:[],dirChanges:[],gemsFound:[],forkChoices:[],cloudEvent:null,stormEvent:null,totalGems:0,duration:GAME_DURATION*1000,mapW:WORLD,mapH:WORLD};
+var lastTrackT=0;
+
+// ═══ DRAWING ═══
+var canvas,ctx,scale=1,startTime=0,elapsed=0,running=false,lastFrameT=0;
+
+function drawGem(g,time){
+  if(g.collected||g.opacity<=0)return;
+  var pulse=.9+Math.sin(time*.004+g.id*1.7)*.1;
+  var sz=28*pulse;
+  ctx.save();ctx.globalAlpha=g.opacity;ctx.translate(g.x,g.y);
+
+  // Outer warm glow
+  var gr=ctx.createRadialGradient(0,0,0,0,0,sz*2.8);
+  gr.addColorStop(0,'rgba(255,215,70,0.5)');
+  gr.addColorStop(.3,'rgba(245,195,50,0.25)');
+  gr.addColorStop(1,'rgba(240,180,40,0)');
+  ctx.fillStyle=gr;ctx.beginPath();ctx.arc(0,0,sz*2.8,0,Math.PI*2);ctx.fill();
+
+  // Gem — clean symmetric diamond, no facet shading
+  ctx.save();
+  var ds=sz*0.55;
+  var hw=ds*0.65; // half-width
+  var ht=ds*0.75; // top half-height
+  var hb=ds*0.75; // bottom half-height
+  // Diamond body
+  ctx.fillStyle='rgba(255,220,85,0.95)';
+  ctx.beginPath();ctx.moveTo(0,-ht);ctx.lineTo(hw,0);ctx.lineTo(0,hb);ctx.lineTo(-hw,0);ctx.closePath();ctx.fill();
+  // Bright center
+  ctx.fillStyle='rgba(255,250,210,0.7)';
+  ctx.beginPath();ctx.arc(0,ht*0.1,ds*0.18,0,Math.PI*2);ctx.fill();
+  ctx.restore();
+
+  // Collection sparkle
+  if(g.sparkle>0){
+    ctx.globalAlpha=g.sparkle;ctx.fillStyle='#fff4c0';
+    for(var i=0;i<8;i++){
+      var a=Math.PI*2*i/8+time*.012,d2=16*(1-g.sparkle)+7;
+      ctx.beginPath();ctx.arc(Math.cos(a)*d2,Math.sin(a)*d2,2.5,0,Math.PI*2);ctx.fill();
+    }
+  }
+  ctx.restore();
+}
+function drawPlayer(time){
+  ctx.save();ctx.translate(player.x,player.y);
+  var gr=14+Math.sin(time*.002)*2,grd=ctx.createRadialGradient(0,0,3,0,0,gr);
+  grd.addColorStop(0,'rgba(255,250,230,0.6)');grd.addColorStop(1,'rgba(255,250,230,0)');
+  ctx.fillStyle=grd;ctx.beginPath();ctx.arc(0,0,gr,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='rgba(44,62,58,0.4)';ctx.beginPath();ctx.arc(0,0,10,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#fffbe6';ctx.beginPath();ctx.arc(0,0,8,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='rgba(255,255,255,0.6)';ctx.beginPath();ctx.arc(-1.5,-1.5,2.5,0,Math.PI*2);ctx.fill();
+  ctx.restore();
+}
+function drawEffects(now){
+  if(now<shakeEnd){var i=4*((shakeEnd-now)/1500);shakeOff.x=(Math.random()-.5)*i;shakeOff.y=(Math.random()-.5)*i;}else{shakeOff.x=0;shakeOff.y=0;}
+  if(darkenA>0){if(now<darkenEnd-1500)darkenA=Math.min(.3,darkenA+.02);else if(now<darkenEnd)darkenA=Math.max(0,darkenA-.008);else darkenA=0;if(darkenA>0){ctx.fillStyle='rgba(30,30,50,'+darkenA+')';ctx.fillRect(0,0,WORLD,WORLD);}}
+  // Ambient sunset overlay in final third of game
+  if(skyPhase>0){ctx.fillStyle='rgba(180,100,40,'+(.06*skyPhase)+')';ctx.fillRect(0,0,WORLD,WORLD);}
+}
+
+function updateGems(el){
+  // Check if player entered a new hex cell
+  var curHex=pxToHex(player.x,player.y);
+  if(curHex!==playerHex){
+    playerHex=curHex;
+    if(!visitedHexes.has(curHex)){
+      visitedHexes.add(curHex);
+      // Reveal all gems in this cell
+      for(var i=0;i<gems.length;i++){
+        if(gems[i].hex===curHex)gems[i].revealed=true;
+      }
+    }
+  }
+  // Update gem animations and collection
+  for(var i=0;i<gems.length;i++){var g=gems[i];
+    if(g.collected){if(g.sparkle>0)g.sparkle=Math.max(0,g.sparkle-.04);continue;}
+    if(g.revealed&&g.opacity<1)g.opacity=Math.min(1,g.opacity+.05);
+    if(g.revealed&&g.opacity>.5&&Math.sqrt((g.x-player.x)**2+(g.y-player.y)**2)<COLLECT_DIST){
+      g.collected=true;g.sparkle=1;collectedCount++;
+      trackerData.gemsFound.push({x:g.x,y:g.y,t:el*1000,id:g.id});
+    }
+  }
+}
+function updateForks(el){
+  for(var i=0;i<FORKS.length;i++){var f=FORKS[i];
+    if(f.resolved)continue;
+    var inZ=inRect(player.x,player.y,f.zone);
+    if(!f.entered&&inZ){f.entered=true;f.enterTime=el;}
+    if(f.entered&&!inZ){
+      for(var j=0;j<f.exits.length;j++){
+        var ex=f.exits[j];
+        if(inRect(player.x,player.y,ex)){f.resolved=true;trackerData.forkChoices.push({forkId:f.id,choice:ex.name,x:player.x,y:player.y,t:el*1000,pause:el-f.enterTime});break;}
+      }
+      if(!f.resolved)f.entered=false;
+    }
+  }
+}
+function checkCloudMove(el){
+  if(!trackerData.cloudEvent||trackerData.cloudEvent.firstMoveT!==null)return;
+  if(!player.moving)return;
+  // Cloud center is NW
+  var ccx=200,ccy=250;
+  var dtx=player.targetX-player.x,dty=player.targetY-player.y;
+  var dsx=ccx-player.x,dsy=ccy-player.y;
+  if(dtx*dsx+dty*dsy>0&&Math.sqrt(dsx*dsx+dsy*dsy)<400)trackerData.cloudEvent.firstMoveT=el*1000;
+}
+
+function handleInput(e){
+  if(!running||player.frozen)return;e.preventDefault();
+  var rect=canvas.getBoundingClientRect(),cx2,cy2;
+  if(e.touches){cx2=e.touches[0].clientX;cy2=e.touches[0].clientY;}else{cx2=e.clientX;cy2=e.clientY;}
+  var lx=(cx2-rect.left-canvasOffX)/scale,ly=(cy2-rect.top-canvasOffY)/scale;
+  player.targetX=Math.max(0,Math.min(WORLD,lx));
+  player.targetY=Math.max(0,Math.min(WORLD,ly));
+  player.moving=true;
+  var cdist=Math.sqrt((player.targetX-player.x)*(player.targetX-player.x)+(player.targetY-player.y)*(player.targetY-player.y));
+  trackerData.dirChanges.push({x:player.x,y:player.y,t:elapsed*1000,angle:Math.atan2(player.targetY-player.y,player.targetX-player.x),dist:cdist});
+}
+
+function gameLoop(now){
+  if(!running)return;requestAnimationFrame(gameLoop);
+  if(now-lastFrameT<FRAME_MS*.9)return;lastFrameT=now;
+  elapsed=(now-startTime)/1000;
+  if(elapsed>=GAME_DURATION){running=false;trackerData.totalGems=collectedCount;endGame();return;}
+  // Ambient time cue: subtle sunset in final 60s
+  skyPhase=elapsed>120?Math.min(1,(elapsed-120)/60):0;
+  if(!cloudRevealed&&elapsed>=CLOUD_TIME){cloudRevealed=true;clearCloud(elapsed);}
+  if(!stormFired&&elapsed>=STORM_TIME)fireStorm(elapsed);
+  movePlayer();updateGems(elapsed);updateForks(elapsed);checkCloudMove(elapsed);
+  if(now-lastTrackT>=TRACK_MS){lastTrackT=now;
+    trackerData.positions.push({x:player.x,y:player.y,t:elapsed*1000,moving:player.moving});
+    if(trackerData.stormEvent&&elapsed*1000-trackerData.stormEvent.t<60000)trackerData.stormEvent.postPositions.push({x:player.x,y:player.y,t:elapsed*1000});
+  }
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  ctx.save();ctx.setTransform(scale,0,0,scale,canvasOffX+shakeOff.x*scale,canvasOffY+shakeOff.y*scale);
+  ctx.drawImage(islandCanvas,0,0);
+  drawCloud(ctx,now);
+  for(var i=0;i<gems.length;i++)drawGem(gems[i],now);
+  drawPlayer(now);drawEffects(now);
+  ctx.restore();
+}
+
+function sizeCanvas(){
+  var mw=window.innerWidth,mh=window.innerHeight;
+  // Fit entire world on screen — every player sees the same map
+  scale=Math.min(mw/WORLD,mh/WORLD);
+  canvas.width=mw;canvas.height=mh;
+  canvas.style.width=mw+'px';canvas.style.height=mh+'px';
+  canvasOffX=(mw-WORLD*scale)/2;
+  canvasOffY=(mh-WORLD*scale)/2;
+  ctx.imageSmoothingEnabled=true;
+}
+var canvasOffX=0,canvasOffY=0;
+
+// ═══ TRACKER ═══
+var TNAMES={0:'meadow',1:'forest',2:'rocks',3:'ruins'};
+var Tracker={
+CALIB_MS:15000,
+analyze:function(raw,mi){
+  var hm=this._heatmap(raw.positions,mi);
+  // Coverage from hex cells visited
+  var cov=hexList.length>0?Math.round(visitedHexes.size/hexList.length*100):0;
+  var rv=this._revisit(raw.positions,mi);
+  var rh=this._rhythm(raw.positions,raw.dirChanges);
+  var ce=this._cloudEvt(raw);
+  var st=this._storm(raw);
+  var tr=this._terrain(raw.positions,mi);
+  var cd=this._clickDist(raw.dirChanges);
+  return{heatmap:hm,coverage:cov,revisitRatio:rv,medianPause:rh.mp,speedVar:rh.sv,avgSpeed:rh.as,dirChanges:rh.tc,clickDistMedian:cd.med,clickDistShortPct:cd.shortPct,clickDistLongPct:cd.longPct,cloudResponseTime:ce.rt,stormSpeedChange:st.sc,stormRoute:st.rc,terrainTime:tr.tp,firstTerrain:tr.fv,forks:raw.forkChoices||[],totalGems:raw.totalGems,duration:raw.duration};
+},
+_clickDist:function(dc){
+  var cal=this.CALIB_MS,dists=[];
+  for(var i=0;i<dc.length;i++){if(dc[i].t>=cal&&dc[i].dist!=null)dists.push(dc[i].dist);}
+  if(!dists.length)return{med:0,shortPct:0,longPct:0};
+  var sorted=dists.slice().sort(function(a,b){return a-b});
+  var m=Math.floor(sorted.length/2);
+  var med=sorted.length%2?sorted[m]:(sorted[m-1]+sorted[m])/2;
+  var shortCount=0,longCount=0;
+  for(var i=0;i<dists.length;i++){if(dists[i]<60)shortCount++;if(dists[i]>200)longCount++;}
+  return{med:Math.round(med),shortPct:Math.round(shortCount/dists.length*100),longPct:Math.round(longCount/dists.length*100)};
+},
+_heatmap:function(pos,mi){var sz=mi.grid.length,ts=mi.ts,g=[];for(var r=0;r<sz;r++){g[r]=[];for(var c=0;c<sz;c++)g[r][c]=0;}for(var i=0;i<pos.length;i++){var c=Math.floor(pos[i].x/ts),r=Math.floor(pos[i].y/ts);if(r>=0&&r<sz&&c>=0&&c<sz)g[r][c]++;}return g;},
+_walkCt:function(g){var n=0;for(var r=0;r<g.length;r++)for(var c=0;c<g[r].length;c++)if(g[r][c]!==0)n++;return n;},
+_visitCt:function(hm,g){var n=0;for(var r=0;r<hm.length;r++)for(var c=0;c<hm[r].length;c++)if(hm[r][c]>0&&g[r][c]!==0)n++;return n;},
+_revisit:function(pos,mi){if(!pos.length)return 0;var ts=mi.ts,v={},re=0;for(var i=0;i<pos.length;i++){var k=Math.floor(pos[i].x/ts)+','+Math.floor(pos[i].y/ts);if(v[k])re++;else v[k]=1;}return re/pos.length;},
+_rhythm:function(pos,dc){var cal=this.CALIB_MS,pp=[],pd=[];
+  for(var i=0;i<pos.length;i++)if(pos[i].t>=cal)pp.push(pos[i]);
+  for(var i=0;i<dc.length;i++)if(dc[i].t>=cal)pd.push(dc[i]);
+  var pauses=[];for(var i=1;i<pd.length;i++){var g=(pd[i].t-pd[i-1].t)/1000;if(g>0&&g<30)pauses.push(g);}
+  var mp=pauses.length?this._median(pauses):2;
+  var speeds=[];for(var i=1;i<pp.length;i++){var dt=(pp[i].t-pp[i-1].t)/1000;if(dt<=0||dt>1)continue;speeds.push(Math.sqrt((pp[i].x-pp[i-1].x)**2+(pp[i].y-pp[i-1].y)**2)/dt);}
+  var as=0;if(speeds.length){for(var i=0;i<speeds.length;i++)as+=speeds[i];as/=speeds.length;}
+  var sv=0;if(speeds.length>1){for(var i=0;i<speeds.length;i++)sv+=(speeds[i]-as)*(speeds[i]-as);sv/=speeds.length;}
+  return{mp:mp,sv:sv,as:as,tc:dc.length};
+},
+_cloudEvt:function(raw){var e=raw.cloudEvent;if(!e)return{rt:null};var rt=null;if(e.firstMoveT!=null)rt=(e.firstMoveT-e.t)/1000;return{rt:rt};},
+_storm:function(raw){var e=raw.stormEvent;if(!e)return{sc:0,rc:'continued'};
+  var pre=[],post=e.postPositions||[];
+  for(var i=0;i<raw.positions.length;i++){var p=raw.positions[i];if(p.t>=e.t-30000&&p.t<e.t)pre.push(p);}
+  if(!post.length)for(var i=0;i<raw.positions.length;i++){var p=raw.positions[i];if(p.t>=e.t&&p.t<=e.t+60000)post.push(p);}
+  var preS=this._aspd(pre),postS=this._aspd(post);
+  var sc=preS>0.5?Math.max(-99,Math.min(200,Math.round((postS-preS)/preS*100))):0;
+  var rc='continued';
+  // Check if player actually picked up any scattered gems (ground truth)
+  if(e.scatteredIds&&e.scatteredIds.length>0){
+    for(var i=0;i<raw.gemsFound.length;i++){
+      if(e.scatteredIds.indexOf(raw.gemsFound[i].id)>-1){rc='recollected';break;}
+    }
+  }
+  return{sc:sc,rc:rc};
+},
+_aspd:function(pos){if(pos.length<2)return 0;var td=0,tt=0;for(var i=1;i<pos.length;i++){var dt=(pos[i].t-pos[i-1].t)/1000;if(dt<=0||dt>1)continue;td+=Math.sqrt((pos[i].x-pos[i-1].x)**2+(pos[i].y-pos[i-1].y)**2);tt+=dt;}return tt>0?td/tt:0;},
+_terrain:function(pos,mi){var ts=mi.ts,g=mi.grid,cnt={meadow:0,forest:0,rocks:0,ruins:0};var tot=0,fv='meadow',ff=false;
+  for(var i=0;i<pos.length;i++){var c=Math.floor(pos[i].x/ts),r=Math.floor(pos[i].y/ts);if(r<0||r>=g.length||c<0||c>=g[0].length)continue;var t=g[r][c];var nm=TNAMES[t];if(nm&&cnt.hasOwnProperty(nm)){cnt[nm]++;tot++;if(!ff){fv=nm;ff=true;}}}
+  var tp={};for(var k in cnt)tp[k]=tot>0?Math.round(cnt[k]/tot*100):0;
+  return{tp:tp,fv:fv};
+},
+_median:function(a){var s=a.slice().sort(function(x,y){return x-y}),m=Math.floor(s.length/2);return s.length%2?s[m]:(s[m-1]+s[m])/2;}
+};
+
+// ═══ PROFILER ═══
+var Profiler={
+compute:function(m){
+  var es=this._exp(m),mr=this._rhy(m),er=this._evt(m);
+  return{exploration:es,rhythm:mr,eventResp:er,headline:this._headline(m),insights:this._ins(m),coverage:m.coverage,totalGems:m.totalGems,heatmap:m.heatmap,terrainTime:m.terrainTime,firstTerrain:m.firstTerrain};
+},
+_headline:function(m){
+  var cv=m.coverage,pv=m.medianPause,sc=m.stormSpeedChange,nrt=m.cloudResponseTime,dc=m.dirChanges,rv=m.revisitRatio,zones=visitedHexes.size;
+  if(cv<=3)return'You stayed close to where you started';
+  // Tensions make the best headlines
+  if(nrt!==null&&nrt<3&&sc<-15)return'Novelty draws you in — disruption makes you careful';
+  if((nrt===null||nrt>15)&&sc>25&&m.stormRoute!=='recollected')return'Disruption drives you forward — opportunity doesn’t';
+  if((nrt===null||nrt>15)&&sc>25&&m.stormRoute==='recollected')return'You sped up after the quake — to recover what you lost';
+  if(dc>30&&cv<20)return dc+' direction changes, '+zones+' zones explored — movement without exploration';
+  if(pv<0.8&&cv>60)return cv+'% of the island at '+pv.toFixed(1)+'s per decision — fast and thorough';
+  if(pv>2.5&&cv>50)return cv+'% covered at '+pv.toFixed(1)+'s per decision — patient but persistent';
+  if(rv>0.6&&cv>30)return'You explored broadly but kept circling back';
+  if(rv<0.2&&cv>40)return'Once you left somewhere, you never went back';
+  if(nrt!==null&&nrt<3)return'New territory appeared — you were there in '+Math.round(nrt)+' seconds';
+  if(sc>30)return'The quake hit and you got '+Math.min(sc,200)+'% faster';
+  return'You explored '+cv+'% of the island and found '+m.totalGems+' gems';
+},
+_cl:function(v,mn,mx){return Math.max(mn,Math.min(mx,v));},
+_exp:function(m){return this._cl(.6*this._cl((m.coverage-20)/70,0,1)+.4*this._cl((.7-m.revisitRatio)/.6,0,1),0,1);},
+_rhy:function(m){var sp=this._cl((3-m.medianPause)/2.5,0,1),nv=m.avgSpeed>0?m.speedVar/m.avgSpeed/m.avgSpeed:0;return this._cl(sp+this._cl(nv*.5,0,.15),0,1);},
+_evt:function(m){var ss=.5,sw=.5;if(m.cloudResponseTime!=null)ss=this._cl((30-m.cloudResponseTime)/25,0,1);else{ss=0;sw=.3;}var ts=.5;if(m.stormSpeedChange<0)ts=this._cl(.5+m.stormSpeedChange/40,0,.5);else ts=this._cl(.5+m.stormSpeedChange/60,.5,1);return this._cl(sw*ss+(1-sw)*ts,0,1);},
+_name:function(e,r,v,tt){
+  var adj;if(r<.25)adj='Steady';else if(r<.5)adj='Thoughtful';else if(r<.75)adj='Swift';else adj='Fluid';
+  if(v>.7)adj=r>.5?'Curious':'Adaptive';if(e>.85)adj='Thorough';
+  var nouns={meadow:'Wayfarer',forest:'Pathfinder',rocks:'Ridge Runner',ruins:'Ruin Seeker'};
+  var top='meadow',tv=0;for(var k in tt)if(tt[k]>tv){tv=tt[k];top=k;}
+  return adj+' '+(nouns[top]||'Wayfarer');
+},
+_ins:function(m){
+  var c=[],pv=m.medianPause,cv=m.coverage,dc=m.dirChanges,rv=m.revisitRatio;
+  var sc=m.stormSpeedChange,nrt=m.cloudResponseTime,sr=m.stormRoute;
+  var gems=m.totalGems,zones=visitedHexes.size,totalZones=hexList.length;
+  var recoll=sr==='recollected';
+  var cdm=m.clickDistMedian,cds=m.clickDistShortPct,cdl=m.clickDistLongPct;
+  // ── 1. CLICK DISTANCE × PACE (always fires — the richest signal) ──
+  if(cdm>0&&cdm<60&&pv<1)c.push({text:'Quick, short taps — your median click was '+cdm+'px away at '+pv.toFixed(1)+'s per move. Careful and fast at the same time.',d:.75});
+  else if(cdm>0&&cdm<60&&pv>2)c.push({text:'Small steps, long pauses — you clicked '+cdm+'px away and took '+pv.toFixed(1)+'s between each move. Reading the ground before every step.',d:.7});
+  else if(cdm>180&&pv<1)c.push({text:'Bold and fast — your median click was '+cdm+'px across the map at '+pv.toFixed(1)+'s per decision. You committed to long moves without hesitating.',d:.75});
+  else if(cdm>180&&pv>2)c.push({text:'Long, deliberate moves — you clicked '+cdm+'px away but paused '+pv.toFixed(1)+'s before each one. Big decisions, carefully made.',d:.7});
+  else if(cdm>0&&cds>60)c.push({text:cds+'% of your clicks were short-range — small steps, feeling your way.',d:.5});
+  else if(cdm>0&&cdl>50)c.push({text:cdl+'% of your clicks were long-range — crossing the map in bold moves.',d:.5});
+  else if(cdm>0)c.push({text:'Your median click was '+cdm+'px from your position.',d:.2});
+  // ── 2. PACE (always fires) ──
+  if(pv<0.8)c.push({text:'Your decision pace was '+pv.toFixed(1)+'s — almost no pause between moves.',d:.6});
+  else if(pv>2.5)c.push({text:'You paused '+pv.toFixed(1)+'s between each move — deliberate and unhurried.',d:.55});
+  else c.push({text:'You made decisions every '+pv.toFixed(1)+'s on average.',d:.2});
+  // ── 2. COVERAGE (always fires) ──
+  if(dc>30&&cv<25)c.push({text:'You changed direction '+dc+' times but visited only '+zones+' of '+totalZones+' zones. Most of your movement was refining, not exploring.',d:.8});
+  else if(dc<15&&cv>50)c.push({text:'Just '+dc+' direction changes covered '+cv+'% of the island. No step wasted.',d:.7});
+  else if(cv>60)c.push({text:'You covered '+cv+'% of the island — more than most of it.',d:.4});
+  else if(cv<15)c.push({text:'You stayed in '+zones+' of '+totalZones+' zones — a small area explored closely.',d:.45});
+  else c.push({text:'You visited '+zones+' of '+totalZones+' zones, covering '+cv+'% of the island.',d:.2});
+  // ── 3. CLOUD RESPONSE (always fires) ──
+  if(nrt!==null&&nrt<5){
+    if(sc<-15)c.push({text:'When the mist cleared, you abandoned your path in '+Math.round(nrt)+' seconds. But after the quake, you slowed down '+Math.abs(sc)+'%. Novelty pulls you in; disruption makes you careful.',d:.9});
+    else if(sc>20&&!recoll)c.push({text:'New territory pulled you in '+Math.round(nrt)+' seconds, and the quake made you '+sc+'% faster. Any kind of change accelerates you.',d:.85});
+    else c.push({text:'When the mist cleared, you changed course in '+Math.round(nrt)+' seconds.',d:.5});
+  }else if(nrt!==null&&nrt<15){
+    c.push({text:'When the mist cleared, you took '+Math.round(nrt)+' seconds to investigate — finishing what you were doing first.',d:.4});
+  }else if(nrt!==null){
+    c.push({text:'When the mist cleared, you took '+Math.round(nrt)+' seconds before heading over.',d:.45});
+  }else{
+    if(sc>20&&recoll)c.push({text:'You ignored new territory when the mist cleared. When the quake hit, you sped up '+sc+'% — but toward your lost gems, not new ground.',d:.9});
+    else if(sc>20&&!recoll)c.push({text:'You ignored new territory when the mist cleared — but sped up '+sc+'% after the quake. Disruption drives you; opportunity doesn’t.',d:.9});
+    else c.push({text:'When the mist cleared and new territory appeared, you stayed on your path.',d:.6});
+  }
+  // ── 4. STORM RESPONSE (always fires, unless cloud×storm already covered it) ──
+  if(!c.find(function(x){return x.text.indexOf('quake')>-1;})){
+    if(recoll)c.push({text:'The quake scattered gems from your collection. You went back for them — loss pulled you harder than new ground.',d:.8});
+    else if(sc>25)c.push({text:'After the quake, your speed jumped '+sc+'%. Disruption made you move faster.',d:.6});
+    else if(sc<-20)c.push({text:'After the quake, you slowed down '+Math.abs(sc)+'%. You got more careful.',d:.6});
+    else if(sc>10)c.push({text:'The quake scattered your gems. You didn’t go back — you kept moving.',d:.4});
+    else if(sc<-10)c.push({text:'After the quake, you slowed slightly — a moment of caution before continuing.',d:.35});
+    else c.push({text:'The quake didn’t change your pace. You kept going as if nothing happened.',d:.45});
+  }
+  // ── 5. FORK (bonus — fires if fork was entered) ──
+  if(m.forks&&m.forks.length>0){var fk=m.forks[0],fp=fk.pause;
+    if(fp>3&&pv<1.5)c.push({text:'Your typical decision took '+pv.toFixed(1)+'s — but at the fork, you paused '+fp.toFixed(1)+'s. When the path splits, you freeze.',d:.8});
+    else if(fp<.5&&pv>1.5)c.push({text:'Generally deliberate at '+pv.toFixed(1)+'s per move — but at the fork, you chose in '+fp.toFixed(1)+'s. When the path splits, you trust your gut.',d:.75});
+    else if(fp>2)c.push({text:'At the first fork, you paused '+fp.toFixed(1)+'s before choosing the '+fk.choice+'.',d:.35});
+    else c.push({text:'At the first fork, you chose the '+fk.choice+' in '+fp.toFixed(1)+'s.',d:.25});}
+  // ── 6. GEMS vs EXPLORATION (bonus) ──
+  if(gems>15&&cv<25)c.push({text:'You collected '+gems+' gems from just '+zones+' zones — harvesting deep rather than searching wide.',d:.6});
+  else if(gems<8&&cv>50)c.push({text:'You covered '+cv+'% of the island but collected only '+gems+' gems. The territory mattered more than the prize.',d:.7});
+  // ── 7. REVISIT (bonus) ──
+  if(rv>.6&&cv>30)c.push({text:'You explored broadly but revisited familiar zones often — pushing out, then circling back.',d:.55});
+  else if(rv<.2&&cv>30)c.push({text:'Once you left an area, you never returned. Every step was new ground.',d:.6});
+  // Sort by surprise, take top 4
+  c.sort(function(a,b){return b.d-a.d;});
+  return c.slice(0,4).map(function(x){return{label:'',text:x.text};});
+}
+};
+
+// ═══ REVEAL ═══
+var TCOLORS={};
+TCOLORS[T.MEADOW]='#82c34b';TCOLORS[T.FOREST]='#32732d';TCOLORS[T.ROCKS]='#9b9482';TCOLORS[T.RUINS]='#bea87d';
+
+var Reveal={
+show:function(profile,mi,positions){
+  this._heatmap(profile.heatmap,mi,positions);
+  this._insights(profile.insights);
+  this._radar(profile.exploration,profile.rhythm,profile.eventResp);
+  document.getElementById('explore-stat').textContent='You visited '+visitedHexes.size+' of '+hexList.length+' zones and found '+profile.totalGems+' gems';
+  document.getElementById('reveal-headline').textContent=profile.headline;
+  requestAnimationFrame(function(){
+    setTimeout(function(){document.querySelector('.heatmap-canvas').classList.add('show')},200);
+    setTimeout(function(){document.querySelector('.explore-stat').classList.add('show')},1000);
+    setTimeout(function(){document.getElementById('reveal-headline').classList.add('show')},1500);
+    setTimeout(function(){document.querySelector('.radar-canvas').classList.add('show')},1900);
+    var ls=document.querySelectorAll('.insight-line');
+    for(var i=0;i<ls.length;i++)(function(el,delay){setTimeout(function(){el.classList.add('show')},delay)})(ls[i],2400+i*300);
+    var td=2400+ls.length*300;
+    setTimeout(function(){document.getElementById('bridge-text').classList.add('show')},td+200);
+    setTimeout(function(){document.getElementById('cta-row').classList.add('show')},td+600);
+  });
+},
+_heatmap:function(hg,mi,pos){
+  var cv=document.getElementById('heatmap-canvas'),ct=cv.parentElement,ds=Math.min(440,ct.clientWidth-32),dpr=Math.min(devicePixelRatio||1,2);
+  cv.width=ds*dpr;cv.height=ds*dpr;cv.style.width=ds+'px';cv.style.height=ds+'px';
+  var c=cv.getContext('2d');c.scale(dpr,dpr);
+  var g=mi.grid,gs=g.length,td=ds/gs;
+  // Draw terrain base
+  for(var r=0;r<gs;r++)for(var cl=0;cl<gs;cl++){c.fillStyle=TCOLORS[g[r][cl]]||'#2e94b9';c.fillRect(cl*td,r*td,td+.5,td+.5);}
+  // Heatmap overlay
+  var mx=0;for(var r=0;r<gs;r++)for(var cl=0;cl<gs;cl++)if(hg[r][cl]>mx)mx=hg[r][cl];
+  if(mx>0){var hc=document.createElement('canvas');hc.width=ds;hc.height=ds;var hx=hc.getContext('2d');
+    for(var r=0;r<gs;r++)for(var cl=0;cl<gs;cl++){var v=hg[r][cl];if(v<=0||g[r][cl]===0)continue;var t=v/mx;
+      hx.fillStyle='rgba('+Math.round(74+(240-74)*t)+','+Math.round(144+(160-144)*t)+','+Math.round(184+(48-184)*t)+','+(0.22+0.6*t)+')';
+      hx.beginPath();hx.arc((cl+.5)*td,(r+.5)*td,td*1.1,0,Math.PI*2);hx.fill();}
+    c.filter='blur('+Math.max(2,td*.6)+'px)';c.drawImage(hc,0,0);c.filter='none';}
+  // Path trace
+  if(pos&&pos.length){c.shadowColor='rgba(0,0,0,0.35)';c.shadowBlur=3;c.beginPath();c.strokeStyle='rgba(255,255,255,0.75)';c.lineWidth=2.5;c.lineJoin='round';c.lineCap='round';
+    var st=Math.max(1,Math.floor(pos.length/300));var started=false;
+    for(var i=0;i<pos.length;i+=st){var px=pos[i].x*(ds/(gs*mi.ts)),py=pos[i].y*(ds/(gs*mi.ts));if(!started){c.moveTo(px,py);started=true;}else c.lineTo(px,py);}c.stroke();}
+  // Hex grid on reveal — show visited vs unvisited
+  var hscale=ds/WORLD;
+  var scaledR=HEX_R*hscale;
+  for(var i=0;i<hexList.length;i++){
+    var cell=hexCells[hexList[i]];
+    var visited=visitedHexes.has(hexList[i]);
+    var cx=cell.cx*hscale,cy=cell.cy*hscale;
+    // Draw hex at scaled radius
+    c.beginPath();
+    for(var j=0;j<6;j++){
+      var a=Math.PI/180*(60*j-30);
+      var hx=cx+scaledR*Math.cos(a),hy=cy+scaledR*Math.sin(a);
+      j===0?c.moveTo(hx,hy):c.lineTo(hx,hy);
+    }
+    c.closePath();
+    if(!visited){c.fillStyle='rgba(0,0,0,0.2)';c.fill();}
+    c.strokeStyle=visited?'rgba(255,255,255,0.35)':'rgba(255,255,255,0.15)';
+    c.lineWidth=visited?1.2:0.6;
+    c.stroke();
+  }
+},
+_insights:function(ins){var ct=document.getElementById('insights');ct.innerHTML='';for(var i=0;i<ins.length;i++){var d=document.createElement('div');d.className='insight-line';d.innerHTML=ins[i].label?'<span class="insight-label">'+ins[i].label+'</span> '+ins[i].text:ins[i].text;ct.appendChild(d);}},
+_radar:function(e,r,v){
+  var cv=document.getElementById('radar-canvas'),w=260,h=240,dpr=Math.min(devicePixelRatio||1,2);
+  cv.width=w*dpr;cv.height=h*dpr;cv.style.width=w+'px';cv.style.height=h+'px';
+  var c=cv.getContext('2d');c.scale(dpr,dpr);
+  var cx2=w/2,cy2=h/2+6,rad=60;
+  var axes=[{a:-Math.PI/2,v:e},{a:-Math.PI/2+2*Math.PI/3,v:r},{a:-Math.PI/2+4*Math.PI/3,v:v}];
+  // Grid lines — white
+  c.beginPath();c.strokeStyle='rgba(255,255,255,0.15)';c.lineWidth=1;
+  for(var i=0;i<=3;i++){var ax=axes[i%3],x=cx2+Math.cos(ax.a)*rad,y=cy2+Math.sin(ax.a)*rad;i===0?c.moveTo(x,y):c.lineTo(x,y);}c.stroke();
+  for(var i=0;i<axes.length;i++){c.beginPath();c.moveTo(cx2,cy2);c.lineTo(cx2+Math.cos(axes[i].a)*rad,cy2+Math.sin(axes[i].a)*rad);c.strokeStyle='rgba(255,255,255,0.1)';c.stroke();}
+  c.beginPath();c.strokeStyle='rgba(255,255,255,0.08)';for(var i=0;i<=3;i++){var ax=axes[i%3],x=cx2+Math.cos(ax.a)*rad*.5,y=cy2+Math.sin(ax.a)*rad*.5;i===0?c.moveTo(x,y):c.lineTo(x,y);}c.stroke();
+  // Data shape
+  c.beginPath();for(var i=0;i<=3;i++){var ax=axes[i%3],r2=10+ax.v*(rad-10),x=cx2+Math.cos(ax.a)*r2,y=cy2+Math.sin(ax.a)*r2;i===0?c.moveTo(x,y):c.lineTo(x,y);}
+  c.fillStyle='rgba(127,95,48,0.2)';c.fill();c.strokeStyle='rgba(127,95,48,0.6)';c.lineWidth=1.5;c.stroke();
+  for(var i=0;i<axes.length;i++){var r2=10+axes[i].v*(rad-10);c.beginPath();c.arc(cx2+Math.cos(axes[i].a)*r2,cy2+Math.sin(axes[i].a)*r2,3.5,0,Math.PI*2);c.fillStyle='rgba(127,95,48,0.8)';c.fill();}
+  // Labels — larger, primary color
+  var fc=getComputedStyle(document.documentElement).getPropertyValue('--text-primary').trim()||'#2c3e3a';
+  c.font='bold 14px '+getComputedStyle(document.documentElement).getPropertyValue('--font-ui').trim();c.fillStyle=fc;
+  c.textAlign='center';c.fillText('Thorough ↔ Focused',cx2,18);
+  c.textAlign='left';c.fillText('Steady ↔',4,h-20);
+  c.fillText('Responsive',4,h-4);
+  c.textAlign='right';c.fillText('Deliberate ↔',w-4,h-20);
+  c.fillText('Fluid',w-4,h-4);
+}
+};
+
+// ═══ MAIN ═══
+generateMap();buildHexGrid();renderIsland();
+
+(function(){
+  var welcomeScreen=document.getElementById('welcome-screen'),tutorialScreen=document.getElementById('tutorial-screen'),gameScreen=document.getElementById('game-screen'),revealScreen=document.getElementById('reveal-screen');
+  function showScreen(s){document.querySelectorAll('.screen').forEach(function(x){x.classList.remove('active')});requestAnimationFrame(function(){s.classList.add('active')});}
+  function showTutorial(){
+    // Set tap/click text based on device
+    var actEl=document.getElementById('tut-action');
+    if(actEl)actEl.textContent=('ontouchstart' in window||navigator.maxTouchPoints>0)?'Tap where you want to go — walk near gems to collect them':'Click where you want to go — walk near gems to collect them';
+    showScreen(tutorialScreen);
+  }
+  function startGame(){showScreen(gameScreen);setTimeout(function(){
+    canvas=document.getElementById('game-canvas');ctx=canvas.getContext('2d');
+    player.x=380;player.y=580;player.targetX=380;player.targetY=580;player.moving=false;player.frozen=false;
+    initCloud();markWaterUnwalkable();initForks();placeGems();resetForks();sizeCanvas();
+    canvas.addEventListener('click',handleInput);canvas.addEventListener('touchstart',handleInput,{passive:false});
+    // Initial render
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    ctx.save();ctx.setTransform(scale,0,0,scale,canvasOffX,canvasOffY);ctx.drawImage(islandCanvas,0,0);drawCloud(ctx,0);drawPlayer(0);ctx.restore();
+    startTime=performance.now();elapsed=0;lastFrameT=0;lastTrackT=0;running=true;
+    cloudRevealed=false;cloudActive=true;cloudOpacity=1;cloudCanvas=null;stormFired=false;
+    shakeOff.x=0;shakeOff.y=0;darkenA=0;skyPhase=0;
+    trackerData={positions:[],dirChanges:[],gemsFound:[],forkChoices:[],cloudEvent:null,stormEvent:null,totalGems:0,duration:GAME_DURATION*1000,mapW:WORLD,mapH:WORLD};
+    requestAnimationFrame(gameLoop);
+  },900);}
+  window.endGame=function(){firstPlay=false;
+    var raw=trackerData;
+    var mi={grid:tileMap,walkable:walkMap,gridSize:GRID,ts:TILE,worldSize:WORLD};
+    var metrics=Tracker.analyze(raw,mi);
+    var profile=Profiler.compute(metrics);
+    setTimeout(function(){showScreen(revealScreen);setTimeout(function(){Reveal.show(profile,mi,raw.positions);},400);},800);
+  };
+  window.addEventListener('resize',function(){if(gameScreen.classList.contains('active')&&canvas)sizeCanvas();});
+  document.getElementById('btn-begin').addEventListener('click',showTutorial);
+  document.getElementById('btn-start').addEventListener('click',startGame);
+  document.getElementById('btn-skip').addEventListener('click',function(){
+    firstPlay=false;
+    rng=mulberry32(Math.floor(Math.random()*100000));
+    n1=makeNoise(16);n2=makeNoise(32);n3=makeNoise(64);
+    tileMap=[];walkMap=[];generateMap();buildHexGrid();renderIsland();
+    startGame();
+  });
+  document.getElementById('btn-replay').addEventListener('click',function(){
+    // Reset reveal screen animations
+    document.querySelector('.heatmap-canvas').classList.remove('show');
+    document.querySelector('.explore-stat').classList.remove('show');
+    document.getElementById('reveal-headline').classList.remove('show');
+    document.querySelector('.radar-canvas').classList.remove('show');
+    document.getElementById('bridge-text').classList.remove('show');
+    document.getElementById('cta-row').classList.remove('show');
+    var ls=document.querySelectorAll('.insight-line');for(var i=0;i<ls.length;i++)ls[i].classList.remove('show');
+    // Reset to welcome screen with fresh map for a new player
+    rng=mulberry32(Math.floor(Math.random()*100000));
+    n1=makeNoise(16);n2=makeNoise(32);n3=makeNoise(64);
+    tileMap=[];walkMap=[];generateMap();buildHexGrid();renderIsland();
+    showScreen(welcomeScreen);
+  });
+  document.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&(welcomeScreen.classList.contains('active')||tutorialScreen.classList.contains('active'))){e.preventDefault();if(welcomeScreen.classList.contains('active'))showTutorial();else startGame();}});
+})();
+</script>
+</body>
+</html>
