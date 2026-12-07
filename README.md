@@ -6,7 +6,7 @@ A browser-based instrument for behavioral measurement through gameplay.
 
 ## Overview
 
-The Island presents participants with a three-minute exploration game on a procedurally generated island. As participants navigate terrain and collect items, the instrument records behavioral data as a byproduct of play. After the session, participants receive a profile derived from their gameplay.
+The Island presents participants with a three-minute exploration game on a procedurally generated island. As participants navigate terrain and collect gems, the instrument records behavioral data as a byproduct of play. After the session, participants receive a profile derived from their gameplay.
 
 The instrument serves two purposes: as a research tool for investigators studying alternatives to self-report behavioral assessment, and as a demonstration for stakeholders evaluating whether game-based measurement warrants further investment. The specific constructs measured and the scoring methodology are documented in the accompanying publication rather than in this repository, to preserve measurement validity. See Participant Access below.
 
@@ -18,7 +18,7 @@ The instrument is a single HTML file with no external dependencies. It requires 
 
 **Procedural terrain.** Noise-based generation produces four visually distinct terrain types with water features. Multiple blur passes blend tile boundaries into a continuous landscape. A seeded pseudorandom number generator (Mulberry32) ensures reproducibility across sessions when the same seed is used.
 
-**Hexagonal grid.** The play area is divided into hexagonal cells using axial coordinates. Items are distributed across cells in clusters, so that entering a new cell reveals a variable number of items. This spatial structure creates natural decision points without explicit instruction.
+**Hexagonal grid.** The play area is divided into hexagonal cells using axial coordinates. Gems are distributed across cells in clusters, so that entering a new cell reveals a variable number of gems.
 
 **Timed events.** Two events occur during the session at fixed intervals. Each briefly alters the play environment. Both events are described to participants in a pre-game tutorial.
 
@@ -28,7 +28,7 @@ The instrument is a single HTML file with no external dependencies. It requires 
 
 ### Seeding strategy
 
-The first session uses deterministic seeding. All first-time participants encounter identical terrain and item distribution. This enables direct comparison across participants who played on the same environment.
+The first session uses deterministic seeding. All first-time participants encounter identical terrain and gem distribution. This enables direct comparison across participants who played on the same environment.
 
 Subsequent sessions, initiated through replay or the tutorial skip option, generate new seeds. This prevents familiarity effects from confounding repeated measurement.
 
@@ -63,16 +63,17 @@ var GRID=80, TILE=10, WORLD=800;      // Map grid and world size in pixels
 var PLAYER_SPEED=1.0, COLLECT_DIST=20; // Movement speed and collection radius
 var HEX_R=80;                          // Hexagonal cell radius in pixels
 var GAME_DURATION=180;                 // Session length in seconds
-var TOTAL_GEMS=60;                     // Base item count
+var TOTAL_GEMS=60;                     // Base gem count
+var CLOUD_TIME=75, STORM_TIME=120;     // Event timing in seconds
 ```
 
-Event timing, cloud parameters, and terrain generation weights are configurable within the same block.
+Terrain generation weights are also configurable within the same block.
 
 ## Project Structure
 
 ```
 the-island/
-├── the-island.html   # Complete instrument (single file, ~65KB)
+├── the-island.html   # Complete instrument (single file, ~68KB)
 ├── README.md
 ├── LICENSE            # MIT
 └── CITATION.cff       # Citation metadata

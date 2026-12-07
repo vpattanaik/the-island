@@ -15,17 +15,17 @@ date-released: "2026-12-06"
 keywords:
   - behavioral measurement
   - gamification
-  - decision-making
-  - exploration behavior
   - serious games
   - human-computer interaction
+  - behavioral science
+  - game-based assessment
 abstract: >-
-  The Island is a browser-based exploration game designed to silently
-  capture behavioral patterns through play. Players explore a procedurally
-  generated island, collecting hidden gems across a hexagonal grid.
-  Without surveys or self-report, the game measures decision pace,
-  exploration breadth, response to disruption, and reaction to new
-  opportunities — revealing individual behavioral profiles from
-  movement data alone. Designed as a demonstration tool for authority
-  figures and researchers investigating alternatives to survey-based
-  behavioral assessment.
+  The Island is a browser-based exploration game that captures
+  behavioral patterns through play. Players explore a procedurally
+  generated island, collecting gems across a hexagonal grid. The game
+  records behavioral data as a byproduct of gameplay and derives an
+  individual profile from movement data alone, without surveys or
+  self-report. Designed as both a research instrument and a
+  demonstration tool for stakeholders evaluating game-based
+  behavioral assessment. The specific constructs measured are
+  documented in the accompanying publication.
