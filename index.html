@@ -819,15 +819,17 @@ var skyPhase=0;
 function fireStorm(el){
   stormFired=true;var now=performance.now();shakeEnd=now+1500;darkenEnd=now+3000;darkenA=.01;
   player.frozen=true;setTimeout(function(){player.frozen=false},1500);
-  // Drop ~20% of collected gems — player was warned in tutorial
-  var lose=Math.max(1,Math.round(collectedCount*.2));
-  collectedCount=Math.max(0,collectedCount-lose);
-  var stormRng=mulberry32(777);
-  var scatteredIds=[];
-  for(var i=0;i<Math.min(3,lose);i++){
-    var a=Math.PI*2*i/3+stormRng()*.5,dst=18+stormRng()*22;
-    var gx=player.x+Math.cos(a)*dst,gy=player.y+Math.sin(a)*dst;
-    if(isWalkable(gx,gy)){var gid=gems.length;var hk=pxToHex(gx,gy);gems.push({id:gid,x:gx,y:gy,hex:hk,collected:false,revealed:true,opacity:1,sparkle:0});scatteredIds.push(gid);}
+  // Drop ~20% of collected gems — only if player has any
+  var lose=0,scatteredIds=[];
+  if(collectedCount>0){
+    lose=Math.max(1,Math.round(collectedCount*.2));
+    collectedCount=Math.max(0,collectedCount-lose);
+    var stormRng=mulberry32(777);
+    for(var i=0;i<Math.min(3,lose);i++){
+      var a=Math.PI*2*i/3+stormRng()*.5,dst=COLLECT_DIST+15+stormRng()*25;
+      var gx=player.x+Math.cos(a)*dst,gy=player.y+Math.sin(a)*dst;
+      if(isWalkable(gx,gy)){var gid=gems.length;var hk=pxToHex(gx,gy);gems.push({id:gid,x:gx,y:gy,hex:hk,collected:false,revealed:true,opacity:1,sparkle:0});scatteredIds.push(gid);}
+    }
   }
   trackerData.stormEvent={t:el*1000,px:player.x,py:player.y,gemsLost:lose,scatteredIds:scatteredIds,postPositions:[]};
 }
@@ -1063,6 +1065,7 @@ compute:function(m){
 },
 _headline:function(m){
   var cv=m.coverage,pv=m.medianPause,sc=m.stormSpeedChange,nrt=m.cloudResponseTime,dc=m.dirChanges,rv=m.revisitRatio,zones=visitedHexes.size;
+  if(m.dirChanges<3)return'You stayed close to where you started';
   if(cv<=3)return'You stayed close to where you started';
   // Tensions make the best headlines
   if(nrt!==null&&nrt<3&&sc<-15)return'Novelty draws you in — disruption makes you careful';
@@ -1094,6 +1097,11 @@ _ins:function(m){
   var gems=m.totalGems,zones=visitedHexes.size,totalZones=hexList.length;
   var recoll=sr==='recollected';
   var cdm=m.clickDistMedian,cds=m.clickDistShortPct,cdl=m.clickDistLongPct;
+  // Guard: if player barely interacted, return a minimal set
+  if(dc<3){
+    c.push({label:'',text:'You didn’t explore much this time. Play again to see your full profile.'});
+    return c;
+  }
   // ── 1. CLICK DISTANCE × PACE (always fires — the richest signal) ──
   if(cdm>0&&cdm<60&&pv<1)c.push({text:'Quick, short taps — your median click was '+cdm+'px away at '+pv.toFixed(1)+'s per move. Careful and fast at the same time.',d:.75});
   else if(cdm>0&&cdm<60&&pv>2)c.push({text:'Small steps, long pauses — you clicked '+cdm+'px away and took '+pv.toFixed(1)+'s between each move. Reading the ground before every step.',d:.7});
