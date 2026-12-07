@@ -1,0 +1,31 @@
+cff-version: 1.2.0
+title: "The Island: Behavioral Measurement Through Play"
+message: "If you use this software in your research, please cite it as below."
+type: software
+authors:
+  - family-names: "Pattanaik"
+    given-names: "Vishwajeet"
+    affiliation: "Indian Institute of Science (IISc)"
+    orcid: "https://orcid.org/0000-0002-7389-5955"
+repository-code: "https://github.com/vpattanaik/the-island"
+url: "https://vpattanaik.github.io/the-island"
+license: MIT
+version: "1.0.0"
+date-released: "2026-12-06"
+keywords:
+  - behavioral measurement
+  - gamification
+  - decision-making
+  - exploration behavior
+  - serious games
+  - human-computer interaction
+abstract: >-
+  The Island is a browser-based exploration game designed to silently
+  capture behavioral patterns through play. Players explore a procedurally
+  generated island, collecting hidden gems across a hexagonal grid.
+  Without surveys or self-report, the game measures decision pace,
+  exploration breadth, response to disruption, and reaction to new
+  opportunities — revealing individual behavioral profiles from
+  movement data alone. Designed as a demonstration tool for authority
+  figures and researchers investigating alternatives to survey-based
+  behavioral assessment.
