@@ -62,7 +62,7 @@ html,body{width:100%;height:100%;overflow:hidden;font-family:var(--font-serif);b
 .reveal-dots{position:fixed;bottom:max(1.2rem,env(safe-area-inset-bottom,1.2rem));left:50%;transform:translateX(-50%);display:flex;gap:8px;z-index:30;opacity:0;transition:opacity 0.6s ease}
 .reveal-dots.show{opacity:1}
 .reveal-dot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,0.25);transition:background 0.3s}
-.reveal-dot.active{background:var(--accent)}
+.reveal-dot.active{background:var(--text-secondary)}
 .swipe-hint{font-family:var(--font-ui);font-size:0.82rem;color:var(--text-light);margin-bottom:1.5rem;opacity:0;transition:opacity 0.6s ease}
 .swipe-hint.show{opacity:1}
 .science-content{width:100%;max-width:540px;margin:0 auto;padding-block:2.5rem 3rem;padding-left:max(1.5rem,env(safe-area-inset-left,0px));padding-right:max(1.5rem,env(safe-area-inset-right,0px));padding-top:max(2.5rem,env(safe-area-inset-top,2.5rem));text-align:left}
@@ -72,6 +72,8 @@ html,body{width:100%;height:100%;overflow:hidden;font-family:var(--font-serif);b
 .science-card-label{font-family:var(--font-ui);font-size:0.72rem;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.3rem}
 .science-card-obs{font-size:0.92rem;color:var(--text-primary);line-height:1.5;margin-bottom:0.5rem}
 .science-card-why{font-size:0.85rem;color:var(--text-secondary);line-height:1.6}
+.science-card-why a{color:var(--link);text-decoration:none}
+.science-card-why a:hover{text-decoration:underline}
 .science-note{font-family:var(--font-ui);font-size:0.8rem;color:var(--text-light);text-align:center;margin-top:1.5rem;line-height:1.6;font-style:italic}
 .reveal-headline{font-size:1.3rem;font-weight:400;color:var(--text-primary);margin-bottom:1.2rem;line-height:1.5;opacity:0;transition:opacity 0.8s ease}
 .reveal-headline.show{opacity:1}
@@ -149,7 +151,7 @@ html,body{width:100%;height:100%;overflow:hidden;font-family:var(--font-serif);b
         <canvas id="radar-canvas" class="radar-canvas"></canvas>
         <div id="insights" class="insights"></div>
         <p id="bridge-text" class="bridge-text">This game watched how you explored &#8212; where you paused, what drew your attention, how you responded to changes &#8212; and built this profile from your movement alone. No questions asked.</p>
-        <p id="swipe-hint" class="swipe-hint" hidden>Swipe for the research behind these patterns &#8594;</p>
+        <p id="swipe-hint" class="swipe-hint" hidden><a href="#" id="nav-science" style="color:var(--link);text-decoration:none">The research behind these patterns &#8594;</a></p>
         <div id="cta-row" class="cta-row">
           <button id="btn-replay" class="btn-cta btn-replay">New game</button>
         </div>
@@ -158,6 +160,7 @@ html,body{width:100%;height:100%;overflow:hidden;font-family:var(--font-serif);b
     </div>
     <div class="reveal-page" id="reveal-page-2" hidden>
       <div class="science-content">
+        <p style="font-family:var(--font-ui);font-size:0.82rem;margin-bottom:1.5rem"><a href="#" id="nav-back" style="color:var(--link);text-decoration:none">&#8592; Back to profile</a></p>
         <h2 class="science-title">The research behind the patterns</h2>
         <p class="science-subtitle">Each dimension this game captured has parallels in published behavioral research &#8212; typically measured through questionnaires, not play</p>
         <div id="science-cards"></div>
@@ -862,7 +865,7 @@ function fireStorm(el){
     for(var i=0;i<Math.min(3,lose);i++){
       var a=Math.PI*2*i/3+stormRng()*.5,dst=COLLECT_DIST+15+stormRng()*25;
       var gx=player.x+Math.cos(a)*dst,gy=player.y+Math.sin(a)*dst;
-      if(isWalkable(gx,gy)){var gid=gems.length;var hk=pxToHex(gx,gy);gems.push({id:gid,x:gx,y:gy,hex:hk,collected:false,revealed:true,opacity:1,sparkle:0});scatteredIds.push(gid);}
+      if(isWalkable(gx,gy)){var gid=gems.length;var hk=pxToHex(gx,gy);gems.push({id:gid,x:gx,y:gy,hex:hk,collected:false,revealed:true,opacity:1,sparkle:0});scatteredIds.push(gid);trackerData.gemPositions.push({id:gid,x:gx,y:gy,hex:hk});}
     }
   }
   trackerData.stormEvent={t:el*1000,px:player.x,py:player.y,gemsLost:lose,scatteredIds:scatteredIds,postPositions:[]};
@@ -1040,8 +1043,8 @@ analyze:function(raw,mi){
   var tr=this._terrain(raw.positions,mi);
   var cd=this._clickDist(raw.dirChanges);
   var sp=this._spatial(raw.positions,raw.dirChanges,raw);
-  var gp=this._gemProximity(raw.positions,raw);
-  return{heatmap:hm,coverage:cov,revisitRatio:rv,medianPause:rh.mp,speedVar:rh.sv,avgSpeed:rh.as,dirChanges:rh.tc,clickDistMedian:cd.med,clickDistShortPct:cd.shortPct,clickDistLongPct:cd.longPct,cloudResponseTime:ce.rt,stormSpeedChange:st.sc,stormRoute:st.rc,terrainTime:tr.tp,firstTerrain:tr.fv,forks:raw.forkChoices||[],totalGems:raw.totalGems,duration:raw.duration,maxDisp:sp.maxDisp,finalDisp:sp.finalDisp,dirCon:sp.dirCon,speedTrend:sp.speedTrend,clusterSpread:sp.clusterSpread,wanderIdx:sp.wanderIdx,totalPath:sp.totalPath,gemApproached:gp.approached,gemPassed:gp.passed,gemPassedPct:gp.passedPct,gemCollEff:gp.collEff,gemPickupTimes:gp.pickupTimes};
+  var va=this._vectorAnalysis(raw.positions,raw.dirChanges,raw);
+  return{heatmap:hm,coverage:cov,revisitRatio:rv,medianPause:rh.mp,speedVar:rh.sv,avgSpeed:rh.as,dirChanges:rh.tc,clickDistMedian:cd.med,clickDistShortPct:cd.shortPct,clickDistLongPct:cd.longPct,cloudResponseTime:ce.rt,stormSpeedChange:st.sc,stormRoute:st.rc,terrainTime:tr.tp,firstTerrain:tr.fv,forks:raw.forkChoices||[],totalGems:raw.totalGems,duration:raw.duration,maxDisp:sp.maxDisp,finalDisp:sp.finalDisp,dirCon:sp.dirCon,speedTrend:sp.speedTrend,clusterSpread:sp.clusterSpread,wanderIdx:sp.wanderIdx,totalPath:sp.totalPath,vec:va};
 },
 _clickDist:function(dc){
   var cal=this.CALIB_MS,dists=[];
@@ -1055,18 +1058,16 @@ _clickDist:function(dc){
   return{med:Math.round(med),shortPct:Math.round(shortCount/dists.length*100),longPct:Math.round(longCount/dists.length*100)};
 },
 _heatmap:function(pos,mi){var sz=mi.grid.length,ts=mi.ts,g=[];for(var r=0;r<sz;r++){g[r]=[];for(var c=0;c<sz;c++)g[r][c]=0;}for(var i=0;i<pos.length;i++){var c=Math.floor(pos[i].x/ts),r=Math.floor(pos[i].y/ts);if(r>=0&&r<sz&&c>=0&&c<sz)g[r][c]++;}return g;},
-_walkCt:function(g){var n=0;for(var r=0;r<g.length;r++)for(var c=0;c<g[r].length;c++)if(g[r][c]!==0)n++;return n;},
-_visitCt:function(hm,g){var n=0;for(var r=0;r<hm.length;r++)for(var c=0;c<hm[r].length;c++)if(hm[r][c]>0&&g[r][c]!==0)n++;return n;},
 _revisit:function(pos,mi){if(!pos.length)return 0;var ts=mi.ts,v={},re=0;for(var i=0;i<pos.length;i++){var k=Math.floor(pos[i].x/ts)+','+Math.floor(pos[i].y/ts);if(v[k])re++;else v[k]=1;}return re/pos.length;},
 _rhythm:function(pos,dc){var cal=this.CALIB_MS,pp=[],pd=[];
   for(var i=0;i<pos.length;i++)if(pos[i].t>=cal)pp.push(pos[i]);
   for(var i=0;i<dc.length;i++)if(dc[i].t>=cal)pd.push(dc[i]);
   var pauses=[];for(var i=1;i<pd.length;i++){var g=(pd[i].t-pd[i-1].t)/1000;if(g>0&&g<30)pauses.push(g);}
-  var mp=pauses.length?this._median(pauses):2;
+  var mp=pauses.length?this._median(pauses):0;
   var speeds=[];for(var i=1;i<pp.length;i++){var dt=(pp[i].t-pp[i-1].t)/1000;if(dt<=0||dt>1)continue;speeds.push(Math.sqrt((pp[i].x-pp[i-1].x)**2+(pp[i].y-pp[i-1].y)**2)/dt);}
   var as=0;if(speeds.length){for(var i=0;i<speeds.length;i++)as+=speeds[i];as/=speeds.length;}
   var sv=0;if(speeds.length>1){for(var i=0;i<speeds.length;i++)sv+=(speeds[i]-as)*(speeds[i]-as);sv/=speeds.length;}
-  return{mp:mp,sv:sv,as:as,tc:dc.length};
+  return{mp:mp,sv:sv,as:as,tc:pd.length}; // post-calibration clicks only
 },
 _cloudEvt:function(raw){var e=raw.cloudEvent;if(!e)return{rt:null};var rt=null;if(e.firstMoveT!=null)rt=(e.firstMoveT-e.t)/1000;return{rt:rt};},
 _storm:function(raw){var e=raw.stormEvent;if(!e)return{sc:0,rc:'continued'};
@@ -1089,36 +1090,6 @@ _terrain:function(pos,mi){var ts=mi.ts,g=mi.grid,cnt={meadow:0,forest:0,rocks:0,
   for(var i=0;i<pos.length;i++){var c=Math.floor(pos[i].x/ts),r=Math.floor(pos[i].y/ts);if(r<0||r>=g.length||c<0||c>=g[0].length)continue;var t=g[r][c];var nm=TNAMES[t];if(nm&&cnt.hasOwnProperty(nm)){cnt[nm]++;tot++;if(!ff){fv=nm;ff=true;}}}
   var tp={};for(var k in cnt)tp[k]=tot>0?Math.round(cnt[k]/tot*100):0;
   return{tp:tp,fv:fv};
-},
-_gemProximity:function(pos,raw){
-  var cal=this.CALIB_MS,gp=raw.gemPositions||[];
-  if(!gp.length||!pos.length)return{approached:0,passed:0,collected:0,passedPct:0,collEff:0,pickupTimes:[]};
-  // Build set of collected gem IDs
-  var collIds={};
-  for(var i=0;i<raw.gemsFound.length;i++)collIds[raw.gemsFound[i].id]=raw.gemsFound[i].t;
-  // For each gem, find closest approach distance (post-calibration)
-  var NEAR=55,approached=0,passed=0,collected=raw.gemsFound.length;
-  var pickupTimes=[];
-  for(var g=0;g<gp.length;g++){
-    var gem=gp[g],minD=Infinity;
-    for(var i=0;i<pos.length;i++){
-      if(pos[i].t<cal)continue;
-      var dx=pos[i].x-gem.x,dy=pos[i].y-gem.y,d=Math.sqrt(dx*dx+dy*dy);
-      if(d<minD)minD=d;
-    }
-    if(minD<NEAR){
-      approached++;
-      if(!collIds.hasOwnProperty(gem.id))passed++;
-    }
-  }
-  // Pickup pace: time gaps between successive gem pickups
-  if(raw.gemsFound.length>1){
-    var sorted=raw.gemsFound.slice().sort(function(a,b){return a.t-b.t;});
-    for(var i=1;i<sorted.length;i++)pickupTimes.push((sorted[i].t-sorted[i-1].t)/1000);
-  }
-  var passedPct=approached>0?Math.round(passed/approached*100):0;
-  var collEffRate=approached>0?Math.round(collected/approached*100):0;
-  return{approached:approached,passed:passed,collected:collected,passedPct:passedPct,collEff:collEffRate,pickupTimes:pickupTimes};
 },
 _spatial:function(pos,dc,raw){
   var cal=this.CALIB_MS,pp=[],pd=[];
@@ -1168,10 +1139,6 @@ _spatial:function(pos,dc,raw){
   var clSpread=0;
   for(var i=0;i<cKeys.length;i++){var dx=cells[cKeys[i]].x-cx,dy=cells[cKeys[i]].y-cy;clSpread+=dx*dx+dy*dy;}
   clSpread=cKeys.length>1?Math.round(Math.sqrt(clSpread/cKeys.length)):0;
-  // Collection efficiency: gems per zone visited
-  var gemsFound=raw.gemsFound?raw.gemsFound.length:0;
-  var zonesVisited=visitedHexes.size||1;
-  var collEff=Math.round(gemsFound/zonesVisited*100)/100;
   // Wandering index: ratio of total path length to max displacement
   var totalPath=0;
   for(var i=1;i<pp.length;i++){
@@ -1180,122 +1147,383 @@ _spatial:function(pos,dc,raw){
     totalPath+=Math.sqrt((pp[i].x-pp[i-1].x)**2+(pp[i].y-pp[i-1].y)**2);
   }
   var wanderIdx=maxD>20?Math.round(totalPath/maxD*100)/100:0;
-  return{maxDisp:Math.round(maxD),finalDisp:Math.round(finalD),dirCon:dirCon,speedTrend:speedTrend,clusterSpread:clSpread,collEff:collEff,wanderIdx:wanderIdx,totalPath:Math.round(totalPath)};
+  return{maxDisp:Math.round(maxD),finalDisp:Math.round(finalD),dirCon:dirCon,speedTrend:speedTrend,clusterSpread:clSpread,wanderIdx:wanderIdx,totalPath:Math.round(totalPath)};
 },
-_median:function(a){var s=a.slice().sort(function(x,y){return x-y}),m=Math.floor(s.length/2);return s.length%2?s[m]:(s[m-1]+s[m])/2;}
+_median:function(a){var s=a.slice().sort(function(x,y){return x-y}),m=Math.floor(s.length/2);return s.length%2?s[m]:(s[m-1]+s[m])/2;},
+
+// ═══ VECTOR ANALYSIS ═══
+// Computes all 7 vector-level signals from click data, position samples,
+// gem positions, and hex grid state. Requires hex discovery timeline as
+// shared prerequisite.
+
+_vectorAnalysis:function(pos,dc,raw){
+  var cal=this.CALIB_MS;
+  var pd=[];
+  for(var i=0;i<dc.length;i++)if(dc[i].t>=cal)pd.push(dc[i]);
+
+  // ── PREREQUISITE: Hex discovery timeline ──
+  // Map from hex key → first discovery timestamp (ms)
+  var hexDiscovery={};
+  for(var i=0;i<pos.length;i++){
+    var hk=pxToHex(pos[i].x,pos[i].y);
+    if(!hexDiscovery.hasOwnProperty(hk))hexDiscovery[hk]={t:pos[i].t,x:pos[i].x,y:pos[i].y};
+  }
+
+  // ── Build gem state timeline ──
+  // For each gem, record its position, hex, and when it became visible
+  var gp=raw.gemPositions||[];
+  var gemVisible={}; // gem id → timestamp when its hex was first visited (= gem revealed)
+  for(var g=0;g<gp.length;g++){
+    var gh=gp[g].hex;
+    if(hexDiscovery[gh])gemVisible[gp[g].id]=hexDiscovery[gh].t;
+  }
+  // Build collected-by-time lookup: gem id → collection timestamp
+  var gemCollectedAt={};
+  for(var i=0;i<raw.gemsFound.length;i++)gemCollectedAt[raw.gemsFound[i].id]=raw.gemsFound[i].t;
+
+  // ── SIGNAL 1: Gem-directedness per click ──
+  // Indexed by pd position (ci) so Signal 5 can look up by index, not timestamp
+  var gemDirByIdx={}; // ci → score
+  var gemDirScored=[];  // [{ci, score}] for temporal analysis
+  for(var ci=0;ci<pd.length;ci++){
+    var click=pd[ci];
+    var MIN_GEM_DIST=40; // gems closer than this make angle meaningless
+    var bestDist=Infinity,bestAngle=0,found=false;
+    for(var g=0;g<gp.length;g++){
+      var gem=gp[g];
+      if(!gemVisible.hasOwnProperty(gem.id)||gemVisible[gem.id]>click.t)continue;
+      if(gemCollectedAt.hasOwnProperty(gem.id)&&gemCollectedAt[gem.id]<=click.t)continue;
+      var dx=gem.x-click.x,dy=gem.y-click.y;
+      var d=Math.sqrt(dx*dx+dy*dy);
+      if(d<MIN_GEM_DIST)continue; // too close — angle is noise
+      if(d<bestDist){bestDist=d;bestAngle=Math.atan2(dy,dx);found=true;}
+    }
+    if(!found)continue;
+    var score=Math.cos(click.angle-bestAngle);
+    gemDirByIdx[ci]=score;
+    gemDirScored.push({ci:ci,score:score});
+  }
+  var gemDirMean=0;
+  if(gemDirScored.length){
+    var s=0;for(var i=0;i<gemDirScored.length;i++)s+=gemDirScored[i].score;
+    gemDirMean=Math.round(s/gemDirScored.length*100)/100;
+  }
+  var gemDirTrend=0;
+  if(gemDirScored.length>=6){
+    var half=Math.floor(gemDirScored.length/2);
+    var s1=0,s2=0;
+    for(var i=0;i<half;i++)s1+=gemDirScored[i].score;s1/=half;
+    for(var i=half;i<gemDirScored.length;i++)s2+=gemDirScored[i].score;s2/=(gemDirScored.length-half);
+    gemDirTrend=Math.round((s2-s1)*100)/100;
+  }
+
+  // ── SIGNAL 2: Territory-directedness per click ──
+  // Also indexed by pd position (ci)
+  var terrDirByIdx={}; // ci → 0 or 1
+  for(var ci=0;ci<pd.length;ci++){
+    var click=pd[ci];
+    var targetX=click.x+click.dist*Math.cos(click.angle);
+    var targetY=click.y+click.dist*Math.sin(click.angle);
+    var steps=Math.max(1,Math.floor(click.dist/HEX_R));
+    var hitsNew=false;
+    for(var s=1;s<=steps;s++){
+      var sx=click.x+(targetX-click.x)*s/steps;
+      var sy=click.y+(targetY-click.y)*s/steps;
+      var hk=pxToHex(sx,sy);
+      if(!hexDiscovery.hasOwnProperty(hk)||hexDiscovery[hk].t>click.t){
+        hitsNew=true;break;
+      }
+    }
+    if(!hitsNew){
+      var thk=pxToHex(targetX,targetY);
+      if(!hexDiscovery.hasOwnProperty(thk)||hexDiscovery[thk].t>click.t)hitsNew=true;
+    }
+    terrDirByIdx[ci]=hitsNew?1:0;
+  }
+  var terrDirPct=0;
+  if(pd.length){
+    var s=0;for(var ci in terrDirByIdx)s+=terrDirByIdx[ci];
+    terrDirPct=Math.round(s/pd.length*100);
+  }
+  // Temporal: thirds
+  var terrThirds=[0,0,0],terrThirdCt=[0,0,0];
+  if(pd.length>=3){
+    var tMin=pd[0].t,tMax=pd[pd.length-1].t,tSpan=tMax-tMin||1;
+    for(var ci=0;ci<pd.length;ci++){
+      if(!terrDirByIdx.hasOwnProperty(ci))continue;
+      var third=Math.min(2,Math.floor((pd[ci].t-tMin)/tSpan*3));
+      terrThirds[third]+=terrDirByIdx[ci];terrThirdCt[third]++;
+    }
+    for(var i=0;i<3;i++)terrThirds[i]=terrThirdCt[i]>0?Math.round(terrThirds[i]/terrThirdCt[i]*100):0;
+  }
+
+  // ── SIGNAL 3: Hex boundary efficiency per click ──
+  var hexEffScores=[];
+  for(var ci=0;ci<pd.length;ci++){
+    var click=pd[ci];
+    if(click.dist<HEX_R)continue; // Filter clicks shorter than one hex cell
+    var targetX=click.x+click.dist*Math.cos(click.angle);
+    var targetY=click.y+click.dist*Math.sin(click.angle);
+    // Count distinct hex cells along the path
+    var cellsSeen={};
+    var sampleCount=Math.max(5,Math.ceil(click.dist/5)); // sample every ~5px
+    for(var s=0;s<=sampleCount;s++){
+      var sx=click.x+(targetX-click.x)*s/sampleCount;
+      var sy=click.y+(targetY-click.y)*s/sampleCount;
+      cellsSeen[pxToHex(sx,sy)]=1;
+    }
+    var cellsCrossed=Object.keys(cellsSeen).length;
+    hexEffScores.push({t:click.t,cells:cellsCrossed,eff:Math.round(cellsCrossed/(click.dist/100)*100)/100});
+  }
+  var hexEffMean=0;
+  if(hexEffScores.length){
+    var s=0;for(var i=0;i<hexEffScores.length;i++)s+=hexEffScores[i].eff;
+    hexEffMean=Math.round(s/hexEffScores.length*100)/100;
+  }
+
+  // ── SIGNAL 4: Gem classification (STARTING / TARGETED / DISCOVERED) ──
+  var gemClass={starting:0,targeted:0,discovered:0};
+  // Starting hex: visited at game start (t=0 or within calibration)
+  var startHex=pos.length?pxToHex(pos[0].x,pos[0].y):'';
+  for(var i=0;i<raw.gemsFound.length;i++){
+    var gf=raw.gemsFound[i];
+    var gemInfo=null;
+    for(var g=0;g<gp.length;g++){if(gp[g].id===gf.id){gemInfo=gp[g];break;}}
+    if(!gemInfo){gemClass.discovered++;continue;} // storm-scattered gem (new id)
+    // Was the gem in the starting hex?
+    if(gemInfo.hex===startHex&&(!hexDiscovery[startHex]||hexDiscovery[startHex].t<=cal)){
+      gemClass.starting++;continue;
+    }
+    // Was the gem's hex visited BEFORE the click that led to collection?
+    // Find the last click before collection time
+    var lastClickBefore=null;
+    for(var ci=pd.length-1;ci>=0;ci--){
+      if(pd[ci].t<=gf.t){lastClickBefore=pd[ci];break;}
+    }
+    if(!lastClickBefore){
+      // Collected before any post-calibration click.
+      // If the gem is in the starting hex, it is STARTING.
+      // If in another hex (player walked there during calibration), it is DISCOVERED.
+      if(gemInfo.hex===startHex)gemClass.starting++;else gemClass.discovered++;
+      continue;
+    }
+    // Was the gem's hex already visited at the time of that click?
+    var gemHexDiscT=hexDiscovery[gemInfo.hex]?hexDiscovery[gemInfo.hex].t:Infinity;
+    if(gemHexDiscT<=lastClickBefore.t){
+      gemClass.targeted++; // hex was visited → gems were visible → player targeted it
+    }else{
+      gemClass.discovered++; // hex was first entered by this movement → discovered
+    }
+  }
+  var totalClassified=gemClass.starting+gemClass.targeted+gemClass.discovered;
+  var targetedPct=totalClassified>0?Math.round(gemClass.targeted/totalClassified*100):0;
+  var discoveredPct=totalClassified>0?Math.round(gemClass.discovered/totalClassified*100):0;
+
+  // ── SIGNAL 5: Post-event vector shift ──
+  // Uses pd indices for lookup instead of timestamps (avoids double-tap collision)
+  var cloudShift=null,stormShift=null;
+  function clickWindow(eventT,before,after){
+    var preIdx=[],postIdx=[];
+    for(var i=0;i<pd.length;i++){
+      if(pd[i].t<eventT)preIdx.push(i);
+      else postIdx.push(i);
+    }
+    preIdx=preIdx.slice(-before);
+    postIdx=postIdx.slice(0,after);
+    return{pre:preIdx,post:postIdx};
+  }
+  function windowMetrics(indices){
+    if(!indices.length)return null;
+    var gd=0,gdN=0,td=0,dist=0,pace=[];
+    for(var i=0;i<indices.length;i++){
+      var ci=indices[i];
+      dist+=pd[ci].dist;
+      if(gemDirByIdx.hasOwnProperty(ci)){gd+=gemDirByIdx[ci];gdN++;}
+      if(terrDirByIdx.hasOwnProperty(ci))td+=terrDirByIdx[ci];
+      if(i>0)pace.push((pd[indices[i]].t-pd[indices[i-1]].t)/1000);
+    }
+    return{gemDir:gdN>0?Math.round(gd/gdN*100)/100:0,terrDir:indices.length>0?Math.round(td/indices.length*100):0,dist:indices.length>0?Math.round(dist/indices.length):0,pace:pace.length>0?Math.round(pace.reduce(function(a,b){return a+b},0)/pace.length*100)/100:0};
+  }
+  if(raw.cloudEvent){
+    var cw=clickWindow(raw.cloudEvent.t,5,5);
+    var prM=windowMetrics(cw.pre),poM=windowMetrics(cw.post);
+    if(prM&&poM)cloudShift={gemDir:poM.gemDir-prM.gemDir,terrDir:poM.terrDir-prM.terrDir,dist:poM.dist-prM.dist,pace:poM.pace-prM.pace};
+  }
+  if(raw.stormEvent){
+    var sw=clickWindow(raw.stormEvent.t,5,5);
+    var prM=windowMetrics(sw.pre),poM=windowMetrics(sw.post);
+    if(prM&&poM)stormShift={gemDir:poM.gemDir-prM.gemDir,terrDir:poM.terrDir-prM.terrDir,dist:poM.dist-prM.dist,pace:poM.pace-prM.pace};
+  }
+
+  // ── SIGNAL 6: Click distance trend (thirds) ──
+  var distThirds=[0,0,0],distThirdCt=[0,0,0];
+  if(pd.length>=3){
+    var tMin=pd[0].t,tMax=pd[pd.length-1].t,tSpan=tMax-tMin||1;
+    for(var i=0;i<pd.length;i++){
+      var third=Math.min(2,Math.floor((pd[i].t-tMin)/tSpan*3));
+      distThirds[third]+=pd[i].dist;distThirdCt[third]++;
+    }
+    for(var i=0;i<3;i++)distThirds[i]=distThirdCt[i]>0?Math.round(distThirds[i]/distThirdCt[i]):0;
+  }
+
+  // ── SIGNAL 7: Pace trend (thirds) ──
+  var paceThirds=[0,0,0],paceThirdCt=[0,0,0];
+  if(pd.length>=4){
+    var tMin=pd[0].t,tMax=pd[pd.length-1].t,tSpan=tMax-tMin||1;
+    for(var i=1;i<pd.length;i++){
+      var gap=(pd[i].t-pd[i-1].t)/1000;
+      if(gap<=0||gap>30)continue;
+      var third=Math.min(2,Math.floor((pd[i].t-tMin)/tSpan*3));
+      paceThirds[third]+=gap;paceThirdCt[third]++;
+    }
+    for(var i=0;i<3;i++)paceThirds[i]=paceThirdCt[i]>0?Math.round(paceThirds[i]/paceThirdCt[i]*100)/100:0;
+  }
+
+  return{
+    gemDirMean:gemDirMean,
+    gemDirTrend:gemDirTrend,
+    gemDirCount:gemDirScored.length,
+    terrDirPct:terrDirPct,
+    terrThirds:terrThirds,
+    hexEffMean:hexEffMean,
+    gemClass:gemClass,
+    targetedPct:targetedPct,
+    discoveredPct:discoveredPct,
+    cloudShift:cloudShift,
+    stormShift:stormShift,
+    distThirds:distThirds,
+    paceThirds:paceThirds
+  };
+}
 };
 
 // ═══ PROFILER ═══
 var Profiler={
 compute:function(m){
-  var es=this._exp(m),mr=this._rhy(m),er=this._evt(m);
-  // 6-axis radar: normalized 0–1 values for concrete metrics
-  var rCov=this._cl(m.coverage/80,0,1);                              // Coverage: 0–80% → 0–1
-  var rPace=this._cl((3.5-m.medianPause)/3,0,1);                     // Pace: 3.5s=slow(0) → 0.5s=fast(1)
-  var rReach=this._cl((m.clickDistMedian-20)/250,0,1);                // Click reach: 20px(0) → 270px(1)
-  var rDisp=this._cl(m.maxDisp/500,0,1);                             // Range: 0px(0) → 500px(1)
-  var rCollect=m.gemApproached>0?this._cl(m.gemCollEff/100,0,1):0.5; // Collection: % of approached gems collected
-  var rEvent=er;                                                       // Event response (existing composite)
-  return{exploration:es,rhythm:mr,eventResp:er,headline:this._headline(m),insights:this._ins(m),coverage:m.coverage,totalGems:m.totalGems,heatmap:m.heatmap,terrainTime:m.terrainTime,firstTerrain:m.firstTerrain,radarAxes:[rCov,rPace,rReach,rDisp,rCollect,rEvent],metrics:m};
+  var er=this._evt(m);
+  var dc=m.dirChanges,v=m.vec||{};
+  // Guard: if player barely interacted, zero everything — defaults are not data
+  if(dc<3){
+    return{headline:this._headline(m),insights:this._ins(m),coverage:m.coverage,totalGems:m.totalGems,heatmap:m.heatmap,terrainTime:m.terrainTime,firstTerrain:m.firstTerrain,radarAxes:[0,0,0,0,0,0],metrics:m,noData:true};
+  }
+  // 6-axis radar: concrete vector-level metrics, normalized 0-1
+  var rCov=this._cl(m.coverage/80,0,1);                                        // Coverage: 0-80% → 0-1
+  var rGemDir=this._cl((v.gemDirMean+1)/2,0,1);                                // Gem-directedness: -1..+1 → 0..1
+  var rTerrDir=this._cl((v.terrDirPct||0)/100,0,1);                            // Territory drive: 0-100% → 0-1
+  var rReach=this._cl((m.clickDistMedian-20)/280,0,1);                          // Click reach: 20-300px → 0-1
+  var rEff=this._cl((v.hexEffMean||0)/1.5,0,1);                                // Spatial efficiency: 0-1.5 crossings/100px → 0-1
+  var rEvent=er;                                                                 // Event response composite
+  return{headline:this._headline(m),insights:this._ins(m),coverage:m.coverage,totalGems:m.totalGems,heatmap:m.heatmap,terrainTime:m.terrainTime,firstTerrain:m.firstTerrain,radarAxes:[rCov,rGemDir,rTerrDir,rReach,rEff,rEvent],metrics:m,noData:false};
 },
 _headline:function(m){
-  var cv=m.coverage,pv=m.medianPause,sc=m.stormSpeedChange,nrt=m.cloudResponseTime,dc=m.dirChanges,rv=m.revisitRatio,zones=visitedHexes.size;
-  var md=m.maxDisp,wi=m.wanderIdx,tp=m.totalPath,gp=m.gemPassed,st=m.speedTrend,dcon=m.dirCon;
-  if(dc<3)return'You stayed close to where you started';
-  if(cv<=3)return md<50?'You barely moved from your starting point':'You stayed in a '+md+'px radius';
-  // Spatial tensions — the most striking single fact
-  if(wi>6&&cv<25)return Math.round(tp)+'px traveled but only '+zones+' zones reached — retracing, not exploring';
-  if(dcon>.75&&md>300)return'You picked a direction and committed — straight across '+md+'px of the island';
-  if(gp>=5)return'You walked past '+gp+' gems without collecting them';
+  var dc=m.dirChanges,cv=m.coverage,zones=visitedHexes.size;
+  var v=m.vec||{},gc=v.gemClass||{};
+  var md=m.maxDisp,wi=m.wanderIdx,sc=m.stormSpeedChange,nrt=m.cloudResponseTime;
+  if(dc<3)return'Play again to see your full profile';
+  if(cv<=3)return'You made '+dc+' decisions but stayed in '+zones+' zone'+(zones===1?'':'s');
+  // Vector-level tensions — the most striking single fact
+  if(v.gemDirMean<-0.2&&cv>30)return Math.round((v.gemDirMean+1)/2*100)+'% gem-directedness — your clicks pointed away from gems more than toward them';
+  if(v.gemDirMean>0.5&&v.terrDirPct<20)return Math.round(v.gemDirMean*100)+'% of your clicks aimed toward the nearest gem';
+  if(v.terrDirPct>80&&cv>40)return v.terrDirPct+'% of your clicks pointed toward territory you had not visited';
+  if(gc.targeted>0&&gc.discovered>0&&gc.targeted>gc.discovered*2)return gc.targeted+' gems targeted, '+gc.discovered+' discovered — you hunted what you could see';
+  if(gc.discovered>0&&gc.targeted===0&&gc.discovered>3)return'Every gem you collected was discovered by exploration — none were targeted';
+  if(wi>6&&cv<25)return Math.round(m.totalPath)+'px traveled but only '+zones+' zones — your path retraced itself';
   if(nrt!==null&&nrt<3&&sc<-15)return'New territory pulled you in '+Math.round(nrt)+'s — but the quake made you '+Math.abs(sc)+'% slower';
-  if(dc>30&&cv<20)return dc+' direction changes in '+zones+' zones — movement without exploration';
-  if(st<-30&&dc>10)return'Your pace dropped '+Math.abs(st)+'% from the first half to the second';
-  if(st>30&&dc>10)return'You got '+st+'% faster in the second half of the session';
-  if(pv<0.8&&cv>60)return dc+' decisions in 3 minutes at '+pv.toFixed(1)+'s each — covering '+cv+'% of the island';
-  if(md>400&&m.finalDisp<100)return'You traveled '+md+'px out and came back — ending '+m.finalDisp+'px from where you started';
-  if(rv>0.6&&cv>30)return Math.round(rv*100)+'% of your time was spent in places you had already been';
-  if(sc>30)return'The quake hit and your speed jumped '+Math.min(sc,200)+'%';
-  if(nrt!==null&&nrt<3)return'New territory appeared and you were there in '+Math.round(nrt)+' seconds';
-  return dc+' decisions, '+zones+' zones, '+m.totalGems+' gems — in 3 minutes of play';
+  if(v.terrThirds&&v.terrThirds[0]>70&&v.terrThirds[2]<30)return'Your exploration drive dropped from '+v.terrThirds[0]+'% to '+v.terrThirds[2]+'% over the session';
+  if(md>400&&m.finalDisp<100)return'You reached '+md+'px from start but ended '+m.finalDisp+'px away — you came back';
+  return dc+' decisions, '+zones+' zones, '+m.totalGems+' gems — captured in 3 minutes';
 },
 _cl:function(v,mn,mx){return Math.max(mn,Math.min(mx,v));},
-_exp:function(m){return this._cl(.6*this._cl((m.coverage-20)/70,0,1)+.4*this._cl((.7-m.revisitRatio)/.6,0,1),0,1);},
-_rhy:function(m){var sp=this._cl((3-m.medianPause)/2.5,0,1),nv=m.avgSpeed>0?m.speedVar/m.avgSpeed/m.avgSpeed:0;return this._cl(sp+this._cl(nv*.5,0,.15),0,1);},
-_evt:function(m){var ss=.5,sw=.5;if(m.cloudResponseTime!=null)ss=this._cl((30-m.cloudResponseTime)/25,0,1);else{ss=0;sw=.3;}var ts=.5;if(m.stormSpeedChange<0)ts=this._cl(.5+m.stormSpeedChange/40,0,.5);else ts=this._cl(.5+m.stormSpeedChange/60,.5,1);return this._cl(sw*ss+(1-sw)*ts,0,1);},
-_name:function(e,r,v,tt){
-  var adj;if(r<.25)adj='Steady';else if(r<.5)adj='Thoughtful';else if(r<.75)adj='Swift';else adj='Fluid';
-  if(v>.7)adj=r>.5?'Curious':'Adaptive';if(e>.85)adj='Thorough';
-  var nouns={meadow:'Wayfarer',forest:'Pathfinder',rocks:'Ridge Runner',ruins:'Ruin Seeker'};
-  var top='meadow',tv=0;for(var k in tt)if(tt[k]>tv){tv=tt[k];top=k;}
-  return adj+' '+(nouns[top]||'Wayfarer');
+_evt:function(m){
+  // Guard: if player barely moved, event response is unmeasurable
+  if(m.avgSpeed<0.5)return 0;
+  var ss=.5,sw=.5;
+  if(m.cloudResponseTime!=null)ss=this._cl((30-m.cloudResponseTime)/25,0,1);else{ss=0;sw=.3;}
+  var ts=.5;if(m.stormSpeedChange<0)ts=this._cl(.5+m.stormSpeedChange/40,0,.5);else ts=this._cl(.5+m.stormSpeedChange/60,.5,1);
+  return this._cl(sw*ss+(1-sw)*ts,0,1);
 },
 _ins:function(m){
-  var c=[],pv=m.medianPause,cv=m.coverage,dc=m.dirChanges,rv=m.revisitRatio;
-  var sc=m.stormSpeedChange,nrt=m.cloudResponseTime,sr=m.stormRoute;
-  var gems=m.totalGems,zones=visitedHexes.size,totalZones=hexList.length;
-  var recoll=sr==='recollected';
-  var cdm=m.clickDistMedian,cds=m.clickDistShortPct,cdl=m.clickDistLongPct;
-  var md=m.maxDisp,fd=m.finalDisp,dcon=m.dirCon,spt=m.speedTrend,wi=m.wanderIdx,tp=m.totalPath;
-  var gApp=m.gemApproached,gPass=m.gemPassed,gPPct=m.gemPassedPct;
+  var c=[],dc=m.dirChanges,cv=m.coverage,zones=visitedHexes.size,totalZones=hexList.length;
+  var v=m.vec||{},gc=v.gemClass||{starting:0,targeted:0,discovered:0};
+  var sc=m.stormSpeedChange,nrt=m.cloudResponseTime,recoll=m.stormRoute==='recollected';
+  var pv=m.medianPause,cdm=m.clickDistMedian;
   // Guard: if player barely interacted
   if(dc<3){
-    c.push({label:'',text:'You did not explore much this time. Play again to see your full profile.'});
+    c.push({label:'',text:'Not enough movement to build a profile. Try exploring the island.'});
     return c;
   }
-  // ── 1. MOVEMENT SHAPE (spatial — always fires) ──
-  if(dcon>.7&&md>250)c.push({text:'Your directional consistency was '+Math.round(dcon*100)+'% — you picked a heading and held it across '+md+'px.',d:.8});
-  else if(wi>5&&cv<30)c.push({text:'You traveled '+tp+'px total but reached only '+zones+' zones. Your wandering index was '+wi.toFixed(1)+' — most of your path retraced itself.',d:.85});
-  else if(md>350&&fd<80)c.push({text:'You ventured '+md+'px from your starting point but ended just '+fd+'px away. You came back.',d:.75});
-  else if(md<100&&dc>10)c.push({text:'Your furthest point was only '+md+'px from where you started — '+dc+' decisions, all within a small radius.',d:.7});
-  else if(cv>50&&wi<2.5)c.push({text:'You covered '+cv+'% of the island with a wandering index of '+wi.toFixed(1)+' — efficient, almost no backtracking.',d:.65});
-  else c.push({text:'You traveled '+tp+'px across '+zones+' zones, reaching '+md+'px from your starting point.',d:.2});
-  // ── 2. CLICK PATTERN (always fires) ──
-  if(cdm>0&&cdm<60&&pv<1)c.push({text:'Median click distance: '+cdm+'px. Decision interval: '+pv.toFixed(1)+'s. Short, rapid taps — testing the ground with each step.',d:.7});
-  else if(cdm>180&&pv<1)c.push({text:'Median click distance: '+cdm+'px at '+pv.toFixed(1)+'s per decision. You committed to long moves without pausing.',d:.7});
-  else if(cdm>0&&cdm<60&&pv>2)c.push({text:'Median click distance: '+cdm+'px with '+pv.toFixed(1)+'s pauses. Small, carefully chosen steps.',d:.65});
-  else if(cdm>180&&pv>2)c.push({text:'Median click distance: '+cdm+'px with '+pv.toFixed(1)+'s between each. Long moves, each one deliberate.',d:.65});
-  else if(cdm>0&&cds>60)c.push({text:cds+'% of your clicks landed within 60px — close-range, careful navigation.',d:.5});
-  else if(cdm>0&&cdl>50)c.push({text:cdl+'% of your clicks were over 200px away — long-range, bold navigation.',d:.5});
-  else if(cdm>0)c.push({text:'Median click distance: '+cdm+'px from your position, '+pv.toFixed(1)+'s between decisions.',d:.2});
-  // ── 3. GEM PROXIMITY (always fires if gems were approached) ──
-  if(gApp>0&&gPass>=3)c.push({text:'You came within reach of '+gApp+' gems and walked past '+gPass+' of them. Collection rate: '+m.gemCollEff+'%.',d:.9});
-  else if(gApp>0&&gPass===0&&gems>5)c.push({text:'Every gem you approached, you collected — '+gems+' out of '+gApp+' within reach. Nothing left behind.',d:.7});
-  else if(gems>15&&cv<25)c.push({text:gems+' gems collected from just '+zones+' zones — you harvested each area before moving on.',d:.6});
-  else if(gems<8&&cv>40)c.push({text:gems+' gems from '+cv+'% of the island. You covered ground but did not stop to collect.',d:.65});
-  else if(gems>0)c.push({text:gems+' gems collected across '+zones+' zones.',d:.15});
-  else c.push({text:'You collected no gems — you explored without harvesting.',d:.5});
-  // ── 4. EVENT RESPONSE — cloud (always fires) ──
-  if(nrt!==null&&nrt<5){
-    if(sc<-15)c.push({text:'Mist cleared: you changed course in '+Math.round(nrt)+'s. Quake hit: your speed dropped '+Math.abs(sc)+'%. New territory attracts you; disruption slows you down.',d:.9});
-    else if(sc>20&&!recoll)c.push({text:'Mist cleared: course change in '+Math.round(nrt)+'s. Quake hit: speed up '+sc+'%. Both events accelerated you.',d:.85});
-    else c.push({text:'When the mist cleared, you changed course in '+Math.round(nrt)+' seconds.',d:.5});
-  }else if(nrt!==null&&nrt<15){
-    c.push({text:'The mist cleared and new territory appeared. You took '+Math.round(nrt)+'s to investigate — finishing what you were doing first.',d:.4});
+  // ── 1. GEM-DIRECTEDNESS (Signal 1 — always fires if scored) ──
+  if(v.gemDirCount>3){
+    var gdPct=Math.round((v.gemDirMean+1)/2*100);
+    if(v.gemDirMean>0.4)c.push({text:'Gem-directedness: '+gdPct+'%. Your clicks consistently aimed toward the nearest visible gem.',d:.8});
+    else if(v.gemDirMean<-0.1)c.push({text:'Gem-directedness: '+gdPct+'%. Your clicks pointed away from gems more often than toward them.',d:.85});
+    else if(v.gemDirTrend>0.3)c.push({text:'Your gem-directedness shifted from '+Math.round((v.gemDirMean-v.gemDirTrend/2+1)/2*100)+'% to '+Math.round((v.gemDirMean+v.gemDirTrend/2+1)/2*100)+'% over the session — you started exploring, then started hunting.',d:.9});
+    else if(v.gemDirTrend<-0.3)c.push({text:'Your gem-directedness dropped from '+Math.round((v.gemDirMean-v.gemDirTrend/2+1)/2*100)+'% to '+Math.round((v.gemDirMean+v.gemDirTrend/2+1)/2*100)+'% — you started by targeting gems, then shifted to exploring.',d:.9});
+    else c.push({text:'Gem-directedness: '+gdPct+'%. Your clicks showed no strong bias toward or away from visible gems.',d:.3});
+  }
+  // ── 2. TERRITORY DRIVE (Signal 2 — always fires) ──
+  if(v.terrDirPct>70)c.push({text:v.terrDirPct+'% of your clicks pointed toward territory you had not visited.',d:.75});
+  else if(v.terrDirPct<25&&dc>10)c.push({text:'Only '+v.terrDirPct+'% of your clicks aimed at new territory — most of your movement revisited ground you had already covered.',d:.8});
+  else c.push({text:v.terrDirPct+'% of your clicks pointed toward unvisited territory.',d:.25});
+  // Territory trend over session (if data exists)
+  if(v.terrThirds&&v.terrThirds[0]>0&&v.terrThirds[2]>0){
+    var drop=v.terrThirds[0]-v.terrThirds[2];
+    if(drop>30)c.push({text:'Territory drive dropped from '+v.terrThirds[0]+'% to '+v.terrThirds[2]+'% across the session.',d:.7});
+    else if(drop<-30)c.push({text:'Territory drive rose from '+v.terrThirds[0]+'% to '+v.terrThirds[2]+'% — you explored more as the session went on.',d:.7});
+  }
+  // ── 3. GEM CLASSIFICATION (Signal 4 — fires if gems were collected) ──
+  var totalGems=gc.starting+gc.targeted+gc.discovered;
+  if(totalGems>3){
+    if(gc.targeted>0&&gc.discovered>0)c.push({text:gc.targeted+' gems were targeted (you could see them before clicking) and '+gc.discovered+' were discovered (found by entering new territory).',d:.8});
+    else if(gc.targeted>0&&gc.discovered===0)c.push({text:'All '+gc.targeted+' collected gems were targeted — you clicked toward gems you could already see.',d:.75});
+    else if(gc.discovered>0&&gc.targeted===0)c.push({text:'All '+gc.discovered+' collected gems were discovered by entering new territory — none were targeted.',d:.8});
+  }
+  // ── 4. SPATIAL EFFICIENCY (Signal 3 — fires if enough long clicks) ──
+  if(v.hexEffMean>0){
+    if(v.hexEffMean>1.8)c.push({text:'Spatial efficiency: '+v.hexEffMean.toFixed(1)+' hex boundaries crossed per 100px. Your paths cut across cell boundaries at a high rate.',d:.65});
+    else if(v.hexEffMean<0.8)c.push({text:'Spatial efficiency: '+v.hexEffMean.toFixed(1)+' hex boundaries per 100px. Your paths tended to stay within cells rather than cross into new ones.',d:.6});
+    else c.push({text:'Spatial efficiency: '+v.hexEffMean.toFixed(1)+' hex boundaries crossed per 100px of movement.',d:.2});
+  }
+  // ── 5. POST-EVENT SHIFT (Signal 5 — fires if shift data exists) ──
+  if(v.cloudShift){
+    var cs=v.cloudShift;
+    if(cs.terrDir>30)c.push({text:'After the mist cleared, your territory drive jumped '+cs.terrDir+' percentage points — you pivoted toward the new area.',d:.85});
+    else if(cs.gemDir>0.3)c.push({text:'After the mist cleared, your gem-directedness increased by '+Math.round(cs.gemDir*50)+' points — the new gems drew you in.',d:.8});
+    else if(cs.terrDir<-20)c.push({text:'The mist cleared and new territory appeared. Your territory drive dropped '+Math.abs(cs.terrDir)+' points — you stayed on your path.',d:.6});
   }else if(nrt!==null){
-    c.push({text:'The mist cleared. You waited '+Math.round(nrt)+'s before heading over.',d:.45});
+    if(nrt<5)c.push({text:'When the mist cleared, you changed course in '+Math.round(nrt)+' seconds.',d:.5});
+    else c.push({text:'The mist cleared. You took '+Math.round(nrt)+'s before heading over.',d:.4});
+  }
+  if(v.stormShift){
+    var ss=v.stormShift;
+    if(ss.gemDir>0.3&&recoll)c.push({text:'After the quake, your gem-directedness spiked '+Math.round(ss.gemDir*50)+' points — you went back for what you lost.',d:.85});
+    else if(ss.terrDir>25&&!recoll)c.push({text:'After the quake, your territory drive jumped '+ss.terrDir+' points. The scattered gems stayed where they fell.',d:.7});
+    else if(ss.dist>50)c.push({text:'After the quake, your click distance increased by '+ss.dist+'px — you started making bolder moves.',d:.6});
+    else if(ss.dist<-40)c.push({text:'After the quake, your click distance dropped '+Math.abs(ss.dist)+'px — your moves got shorter and more cautious.',d:.6});
   }else{
-    if(sc>20&&recoll)c.push({text:'Mist cleared: you stayed on your path. Quake hit: you sped up '+sc+'% — back toward your lost gems.',d:.9});
-    else if(sc>20&&!recoll)c.push({text:'Mist cleared: you stayed on your path. Quake hit: speed up '+sc+'%. Disruption moved you; opportunity did not.',d:.9});
-    else c.push({text:'When new territory appeared, you stayed on your path.',d:.55});
+    if(!c.find(function(x){return x.text.indexOf('quake')>-1||x.text.indexOf('uake')>-1;})){
+      if(recoll)c.push({text:'The quake scattered your gems. You went back and recovered them.',d:.7});
+      else if(sc>25)c.push({text:'After the quake your speed jumped '+sc+'%. The gems stayed where they fell.',d:.55});
+      else if(sc<-20)c.push({text:'After the quake your speed dropped '+Math.abs(sc)+'%.',d:.5});
+      else c.push({text:'The quake did not change your pace.',d:.3});
+    }
   }
-  // ── 5. EVENT RESPONSE — storm (fires if not already covered) ──
-  if(!c.find(function(x){return x.text.indexOf('uake')>-1;})){
-    if(recoll)c.push({text:'The quake scattered your collected gems. You went back and recovered them.',d:.75});
-    else if(sc>25)c.push({text:'After the quake your speed jumped '+sc+'%. The scattered gems stayed where they fell.',d:.6});
-    else if(sc<-20)c.push({text:'After the quake your speed dropped '+Math.abs(sc)+'%. You got more careful.',d:.6});
-    else c.push({text:'The quake did not change your pace — you kept going at the same speed.',d:.4});
+  // ── 6. CLICK DISTANCE TREND (Signal 6 — fires if trend exists) ──
+  if(v.distThirds&&v.distThirds[0]>0&&v.distThirds[2]>0){
+    var dDiff=v.distThirds[2]-v.distThirds[0];
+    if(dDiff>50)c.push({text:'Click distance grew from '+v.distThirds[0]+'px to '+v.distThirds[2]+'px across the session — your commitments got bolder.',d:.65});
+    else if(dDiff<-50)c.push({text:'Click distance shrank from '+v.distThirds[0]+'px to '+v.distThirds[2]+'px — you shifted from bold moves to precise ones.',d:.65});
   }
-  // ── 6. SPEED TREND (bonus — fires if significant) ──
-  if(spt<-25&&dc>10)c.push({text:'Your speed dropped '+Math.abs(spt)+'% from the first half to the second. You slowed down as the session went on.',d:.65});
-  else if(spt>25&&dc>10)c.push({text:'Your speed increased '+spt+'% from the first half to the second. You sped up as you learned the island.',d:.65});
-  // ── 7. FORK (bonus) ──
-  if(m.forks&&m.forks.length>0){var fk=m.forks[0],fp=fk.pause;
-    if(fp>3&&pv<1.5)c.push({text:'Your typical decision: '+pv.toFixed(1)+'s. At the fork: '+fp.toFixed(1)+'s pause before choosing the '+fk.choice+' path.',d:.8});
-    else if(fp<.5&&pv>1.5)c.push({text:'Your typical decision: '+pv.toFixed(1)+'s. At the fork: '+fp.toFixed(1)+'s — no hesitation.',d:.7});
-    else if(fp>2)c.push({text:'At the fork you paused '+fp.toFixed(1)+'s before choosing the '+fk.choice+' path.',d:.3});}
-  // ── 8. REVISIT PATTERN (bonus) ──
-  if(rv>.6)c.push({text:Math.round(rv*100)+'% of your time was in tiles you had already visited.',d:.55});
-  else if(rv<.15&&cv>30)c.push({text:'Revisit rate: '+Math.round(rv*100)+'%. Once you left somewhere, you did not go back.',d:.6});
+  // ── 7. PACE TREND (Signal 7 — fires if trend exists) ──
+  if(v.paceThirds&&v.paceThirds[0]>0&&v.paceThirds[2]>0){
+    var pDiff=v.paceThirds[2]-v.paceThirds[0];
+    if(pDiff>0.8)c.push({text:'Decision pace slowed from '+v.paceThirds[0].toFixed(1)+'s to '+v.paceThirds[2].toFixed(1)+'s per click across the session.',d:.6});
+    else if(pDiff<-0.5)c.push({text:'Decision pace quickened from '+v.paceThirds[0].toFixed(1)+'s to '+v.paceThirds[2].toFixed(1)+'s per click — you sped up as you learned the island.',d:.6});
+  }
+  // ── BONUS: Movement shape (from spatial analysis) ──
+  var wi=m.wanderIdx,md=m.maxDisp;
+  if(wi>5&&cv<25)c.push({text:Math.round(m.totalPath)+'px traveled but only '+zones+' zones reached. Wandering index: '+wi.toFixed(1)+'.',d:.7});
+  else if(md>350&&m.finalDisp<80)c.push({text:'You reached '+md+'px from start but ended '+m.finalDisp+'px away.',d:.6});
   // Sort by distinctiveness, take top 5
   c.sort(function(a,b){return b.d-a.d;});
   return c.slice(0,5).map(function(x){return{label:'',text:x.text};});
@@ -1310,24 +1538,38 @@ var Reveal={
 show:function(profile,mi,positions){
   this._heatmap(profile.heatmap,mi,positions);
   this._insights(profile.insights);
-  this._radar(profile.radarAxes,profile.metrics);
+  var noData=profile.noData;
+  var radarEl=document.querySelector('.radar-canvas');
+  if(noData){
+    radarEl.style.display='none';
+  }else{
+    radarEl.style.display='';
+    this._radar(profile.radarAxes,profile.metrics);
+  }
   if(!EXPERIMENT_MODE)buildScienceCards(profile.metrics);
   var m=profile.metrics;
-  document.getElementById('explore-stat').textContent=m.dirChanges+' decisions · '+Math.round(m.totalPath)+'px traveled · '+(m.duration/1000)+'s recorded';
+  // Stat line: show what was captured
+  if(noData){
+    document.getElementById('explore-stat').textContent='';
+  }else{
+    var v=m.vec||{},gc=v.gemClass||{};
+    var totalGC=(gc.starting||0)+(gc.targeted||0)+(gc.discovered||0);
+    document.getElementById('explore-stat').textContent=m.dirChanges+' click'+(m.dirChanges===1?'':'s')+' tracked · '+totalGC+' gem'+(totalGC===1?'':'s')+' classified · 2 events measured';
+  }
   document.getElementById('reveal-headline').textContent=profile.headline;
-  // Scroll back to page 1 on new reveal
   var scEl=document.getElementById('reveal-scroller');
   if(scEl)scEl.scrollLeft=0;
   requestAnimationFrame(function(){
     setTimeout(function(){document.querySelector('.heatmap-canvas').classList.add('show')},200);
     setTimeout(function(){document.querySelector('.explore-stat').classList.add('show')},1000);
     setTimeout(function(){document.getElementById('reveal-headline').classList.add('show')},1500);
-    setTimeout(function(){document.querySelector('.radar-canvas').classList.add('show')},1900);
+    if(!noData)setTimeout(function(){radarEl.classList.add('show')},1900);
     var ls=document.querySelectorAll('.insight-line');
-    for(var i=0;i<ls.length;i++)(function(el,delay){setTimeout(function(){el.classList.add('show')},delay)})(ls[i],2400+i*300);
-    var td=2400+ls.length*300;
+    var insStart=noData?1600:2400;
+    for(var i=0;i<ls.length;i++)(function(el,delay){setTimeout(function(){el.classList.add('show')},delay)})(ls[i],insStart+i*300);
+    var td=insStart+ls.length*300;
     setTimeout(function(){document.getElementById('bridge-text').classList.add('show')},td+200);
-    if(!EXPERIMENT_MODE)setTimeout(function(){document.getElementById('swipe-hint').classList.add('show');document.getElementById('reveal-dots').classList.add('show');},td+500);
+    if(!EXPERIMENT_MODE&&!noData)setTimeout(function(){document.getElementById('swipe-hint').classList.add('show');document.getElementById('reveal-dots').classList.add('show');},td+500);
     setTimeout(function(){document.getElementById('cta-row').classList.add('show')},td+600);
   });
 },
@@ -1372,11 +1614,18 @@ _heatmap:function(hg,mi,pos){
 },
 _insights:function(ins){var ct=document.getElementById('insights');ct.innerHTML='';for(var i=0;i<ins.length;i++){var d=document.createElement('div');d.className='insight-line';d.innerHTML=ins[i].label?'<span class="insight-label">'+ins[i].label+'</span> '+ins[i].text:ins[i].text;ct.appendChild(d);}},
 _radar:function(vals,m){
-  var labels=['Coverage','Pace','Click reach','Range','Collection','Event resp.'];
-  // Actual player values and the max achievable for each axis
-  var playerVals=[m.coverage+'%',m.medianPause.toFixed(1)+'s',m.clickDistMedian+'px',m.maxDisp+'px',m.gemCollEff+'%',Math.round(vals[5]*100)+'%'];
-  var maxVals=['100%','0.3s','400px','560px','100%','100%'];
-  var minVals=['0%','5s+','0px','0px','0%','0%'];
+  var labels=['Coverage','Gem-directed','Territory drive','Click reach','Spatial eff.','Event resp.'];
+  var v=m.vec||{};
+  // Player values: concrete numbers shown beside each axis
+  var playerVals=[
+    m.coverage+'%',
+    Math.round((v.gemDirMean!==undefined?(v.gemDirMean+1)/2:0)*100)+'%',
+    (v.terrDirPct||0)+'%',
+    m.clickDistMedian+'px',
+    (v.hexEffMean||0).toFixed(1),
+    Math.round(vals[5]*100)+'%'
+  ];
+  var maxVals=['100%','100%','100%','300px','1.5','100%'];
   var n=labels.length;
   var cv=document.getElementById('radar-canvas'),w=320,h=310,dpr=Math.min(devicePixelRatio||1,2);
   cv.width=w*dpr;cv.height=h*dpr;cv.style.width=w+'px';cv.style.height=h+'px';
@@ -1387,22 +1636,22 @@ _radar:function(vals,m){
   var sc2=getComputedStyle(document.documentElement).getPropertyValue('--text-secondary').trim()||'#b0c0ba';
   var dimC=getComputedStyle(document.documentElement).getPropertyValue('--text-light').trim()||'#8a9e96';
   var uiFont=getComputedStyle(document.documentElement).getPropertyValue('--font-ui').trim()||'system-ui';
-  // Outer ring = maximum achievable (the possibility space)
+  // Grid rings: outer solid, inner dotted, all in text color
   for(var ring=1;ring<=4;ring++){
     c.beginPath();
-    var isOuter=ring===4,isMid=ring===2;
-    c.strokeStyle=isOuter?'rgba(255,255,255,0.25)':isMid?'rgba(255,255,255,0.12)':'rgba(255,255,255,0.06)';
-    c.lineWidth=isOuter?1.2:0.5;
-    if(isOuter)c.setLineDash([]);else c.setLineDash([2,3]);
+    var isOuter=ring===4;
+    c.strokeStyle=isOuter?sc2:'rgba(176,192,186,0.3)';
+    c.lineWidth=isOuter?1.2:0.7;
+    if(isOuter)c.setLineDash([]);else c.setLineDash([3,4]);
     var rr=rad*ring/4;
     for(var i=0;i<=n;i++){var a=-Math.PI/2+step*(i%n);var x=cx2+Math.cos(a)*rr,y=cy2+Math.sin(a)*rr;i===0?c.moveTo(x,y):c.lineTo(x,y);}
     c.stroke();c.setLineDash([]);
   }
-  // Axis spokes
+  // Axis spokes: solid, text-colored
   for(var i=0;i<n;i++){
     var a=-Math.PI/2+step*i;
     c.beginPath();c.moveTo(cx2,cy2);c.lineTo(cx2+Math.cos(a)*rad,cy2+Math.sin(a)*rad);
-    c.strokeStyle='rgba(255,255,255,0.08)';c.lineWidth=0.5;c.stroke();
+    c.strokeStyle='rgba(176,192,186,0.25)';c.lineWidth=0.7;c.stroke();
   }
   // Player's data shape
   c.beginPath();
@@ -1451,28 +1700,38 @@ if(!EXPERIMENT_MODE){
     var pg=Math.round(scroller.scrollLeft/scroller.clientWidth);
     for(var i=0;i<dots.length;i++)dots[i].classList.toggle('active',i===pg);
   });
+  // Clickable nav between pages
+  document.getElementById('nav-science').addEventListener('click',function(e){
+    e.preventDefault();
+    document.getElementById('reveal-page-2').scrollIntoView({behavior:'smooth',block:'start',inline:'start'});
+  });
+  var nb=document.getElementById('nav-back');
+  if(nb)nb.addEventListener('click',function(e){
+    e.preventDefault();
+    document.getElementById('reveal-page-1').scrollIntoView({behavior:'smooth',block:'start',inline:'start'});
+  });
 }
 
-// Science card definitions: behavioral dimension → research parallel
+// Science card definitions: behavioral dimension, research parallel, citation
 var SCIENCE_CARDS=[
   {label:'Coverage',
    obs:'How much of the island the player explored vs ignored',
-   why:'In foraging research, the tradeoff between exploiting a known patch and exploring new territory is one of the most studied decision patterns. High coverage suggests an exploration bias; low coverage with high gem counts suggests exploitation. This tradeoff appears in career decisions, organizational strategy, and investment behavior.'},
+   why:'The tradeoff between exploiting a known patch and exploring new territory is among the most studied patterns in behavioral research. <a href="https://doi.org/10.1371/journal.pone.0095693" target="_blank" rel="noopener">Berger-Tal et al. (2014)</a> proposed a multidisciplinary framework showing that the same explore-exploit structure appears across ecology, psychology, economics, and organizational science. In this game, high coverage indicates an exploration bias; low coverage paired with high gem counts indicates exploitation.'},
   {label:'Decision pace',
    obs:'Time between consecutive direction changes',
-   why:'The speed of repeated decisions under uncertainty is studied in reflection-impulsivity research. Fast decision-makers are not necessarily impulsive — when paired with high coverage, rapid pace indicates efficient scanning. When paired with low coverage, it may indicate reactive rather than planned movement.'},
+   why:'Kagan (1966) identified reflection-impulsivity as a cognitive style dimension: how quickly people commit to a response when facing uncertainty. The construct continues to be validated with updated instruments (<a href="https://doi.org/10.3389/fpsyg.2022.977808" target="_blank" rel="noopener">Matching Familiar Figures Test-2021, Frontiers in Psychology</a>). Fast decisions are not necessarily impulsive. When paired with high coverage, rapid pace may indicate efficient scanning rather than reactive movement.'},
   {label:'Click distance',
    obs:'How far from their current position the player clicked each time',
-   why:'Motor decision research shows that the distance people choose to commit to in a single action reflects their tolerance for uncertainty. Short clicks maintain control and allow correction; long clicks commit to a trajectory before seeing the result. This parallels risk-taking behavior in sequential decision tasks.'},
+   why:'Movement neuroscience studies how people plan actions under uncertainty. <a href="https://doi.org/10.3389/fnbeh.2015.00150" target="_blank" rel="noopener">O\'Brien and Ahmed (2015)</a> showed that implicit threat modifies risk preferences in movement decisions, though the relationship between motor and cognitive risk-taking remains inconsistent across studies. Whether the distance someone commits to in a single action reflects broader risk tolerance is an open question. This game captures click distance as a behavioral dimension whose relationship to cognitive risk-taking requires validation.'},
   {label:'Displacement',
    obs:'How far the player traveled from their starting point',
-   why:'Maximum displacement from origin, relative to total path length, distinguishes between directed and undirected movement. A high wandering index (long path, low displacement) indicates local search behavior. Low wandering index indicates goal-directed traversal. These patterns mirror how people navigate unfamiliar environments in wayfinding research.'},
+   why:'Path tortuosity — the ratio of total path length to straight-line displacement — is a standard metric in movement ecology and wayfinding research. <a href="https://doi.org/10.3389/fpsyg.2020.549628" target="_blank" rel="noopener">Jamshidi (2020)</a> reviewed how these metrics distinguish directed from undirected movement in indoor navigation. High tortuosity (long path, low displacement) indicates local search. Low tortuosity indicates goal-directed traversal.'},
   {label:'Gem collection',
    obs:'What proportion of nearby gems the player collected vs walked past',
-   why:'Walking past a visible reward to continue exploring is a direct behavioral measure of how the player weighs immediate gain against information-gathering. In behavioral economics, this maps to satisficing vs maximizing tendencies. Players who collect every gem they approach are optimizing; those who pass gems are prioritizing something else.'},
+   why:'Walking past a visible reward to continue exploring is a behavioral measure of how the player weighs immediate gain against information-gathering. This maps directly to the exploration-exploitation tradeoff: collecting every approached gem is exploitation; bypassing gems to cover more territory is exploration. The same tradeoff appears in foraging research, where animals choose between harvesting a depleting patch and searching for a new one (<a href="https://doi.org/10.1371/journal.pone.0095693" target="_blank" rel="noopener">Berger-Tal et al., 2014</a>).'},
   {label:'Event response',
    obs:'How the player\'s speed and direction changed after the mist cleared and after the quake',
-   why:'Introducing a sudden environmental change and measuring the behavioral shift is a standard paradigm in stress-reactivity and cognitive flexibility research. The mist event tests curiosity (do they investigate new territory?). The quake tests loss response (do they recover lost gems or push forward?). The combination reveals whether novelty and disruption trigger the same or opposite responses.'}
+   why:'Environmental perturbation paradigms — introducing a sudden change and measuring the behavioral shift — are used in stress-reactivity and cognitive flexibility research to study how organisms adapt to unexpected shifts (<a href="https://doi.org/10.3389/fnbeh.2021.719674" target="_blank" rel="noopener">Palamarchuk and Vaillancourt, 2021</a>). The mist event captures whether the player investigates new territory. The quake captures their response to loss. Together, they reveal whether novelty and disruption trigger the same or opposite behavioral shifts in the same individual.'}
 ];
 
 function buildScienceCards(m){

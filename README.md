@@ -22,9 +22,11 @@ The instrument is a single HTML file with no external dependencies. It requires 
 
 **Timed events.** Two events occur during the session at fixed intervals. Each briefly alters the play environment. Both events are described to participants in a pre-game tutorial.
 
-**Behavioral recording.** A tracker samples player position at 100ms intervals throughout the session. Click targets, gem proximity events, and environmental responses are recorded alongside the position stream. A calibration window at the start is excluded from analysis.
+**Behavioral recording.** A tracker samples player position at 100ms intervals throughout the session. Each click is recorded as a vector (origin, angle, distance, timestamp). Gem positions are snapshotted at game start. A calibration window at the start is excluded from analysis.
 
-**Profile computation.** Recorded data is processed into a behavioral profile across six dimensions and presented to the participant after the session ends. A six-axis radar chart shows where the player falls within the achievable range on each dimension.
+**Vector analysis.** At session end, each recorded click is analyzed as a vector relative to the game state at the moment it occurred: its angle to the nearest visible gem, whether it pointed toward unvisited territory, and how many hex cell boundaries its path crossed. Gems are classified by whether the player targeted them (visible before clicking) or discovered them (found by entering a new hex).
+
+**Profile computation.** Vector analysis outputs are normalized into a six-axis behavioral profile and presented to the participant. A radar chart shows where the player falls within the achievable range on each dimension.
 
 ### Seeding strategy
 
@@ -82,7 +84,7 @@ Terrain generation weights are also configurable within the same block.
 
 ```
 the-island/
-├── index.html   # Complete instrument (single file, ~68KB)
+├── index.html   # Complete instrument (single file)
 ├── README.md
 ├── LICENSE            # MIT
 └── CITATION.cff       # Citation metadata
