@@ -86,7 +86,7 @@ html,body{width:100%;height:100%;overflow:hidden;font-family:var(--font-serif);b
 .insight-line.show{opacity:1;transform:translateY(0)}
 .insight-line:last-child{border-bottom:none}
 .insight-label{display:inline-block;font-family:var(--font-ui);font-size:0.72rem;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:0.08em;margin-right:0.4rem}
-.radar-canvas{width:320px;height:310px;margin:0.5rem auto 1.5rem;opacity:0;transition:opacity 0.8s ease}
+.radar-canvas{width:320px;height:330px;margin:0.5rem auto 1.5rem;opacity:0;transition:opacity 0.8s ease}
 .radar-canvas.show{opacity:1}
 .bridge-text{font-size:0.92rem;color:var(--text-secondary);line-height:1.7;text-align:left;max-width:440px;margin:0 auto 1.8rem;opacity:0;transition:opacity 0.8s ease}
 .bridge-text.show{opacity:1}
@@ -1614,7 +1614,7 @@ _heatmap:function(hg,mi,pos){
 },
 _insights:function(ins){var ct=document.getElementById('insights');ct.innerHTML='';for(var i=0;i<ins.length;i++){var d=document.createElement('div');d.className='insight-line';d.innerHTML=ins[i].label?'<span class="insight-label">'+ins[i].label+'</span> '+ins[i].text:ins[i].text;ct.appendChild(d);}},
 _radar:function(vals,m){
-  var labels=['Coverage','Gem-directed','Territory drive','Click reach','Spatial eff.','Event resp.'];
+  var labels=[['Coverage'],['Gem','directedness'],['Territory','drive'],['Click','reach'],['Spatial','efficiency'],['Event','response']];
   var v=m.vec||{};
   // Player values: concrete numbers shown beside each axis
   var playerVals=[
@@ -1627,7 +1627,7 @@ _radar:function(vals,m){
   ];
   var maxVals=['100%','100%','100%','300px','1.5','100%'];
   var n=labels.length;
-  var cv=document.getElementById('radar-canvas'),w=320,h=310,dpr=Math.min(devicePixelRatio||1,2);
+  var cv=document.getElementById('radar-canvas'),w=320,h=330,dpr=Math.min(devicePixelRatio||1,2);
   cv.width=w*dpr;cv.height=h*dpr;cv.style.width=w+'px';cv.style.height=h+'px';
   var c=cv.getContext('2d');c.scale(dpr,dpr);
   var cx2=w/2,cy2=h/2+4,rad=85;
@@ -1670,19 +1670,22 @@ _radar:function(vals,m){
     c.beginPath();c.arc(cx2+Math.cos(a)*r2,cy2+Math.sin(a)*r2,4,0,Math.PI*2);
     c.fillStyle='rgba(200,160,96,0.9)';c.fill();
   }
-  // Labels: metric name + "value of max"
+  // Labels: metric name (multi-line) + "value of max"
   for(var i=0;i<n;i++){
     var a=-Math.PI/2+step*i;
     var lx=cx2+Math.cos(a)*(rad+26),ly=cy2+Math.sin(a)*(rad+26);
     if(Math.abs(Math.cos(a))<0.15)c.textAlign='center';
     else if(Math.cos(a)>0)c.textAlign='left';
     else c.textAlign='right';
-    if(Math.sin(a)<-0.3)ly-=5;
+    if(Math.sin(a)<-0.3)ly-=(labels[i].length>1?10:5);
     if(Math.sin(a)>0.3)ly+=5;
     c.font='bold 12px '+uiFont;c.fillStyle=fc;
-    c.fillText(labels[i],lx,ly);
+    for(var li=0;li<labels[i].length;li++){
+      c.fillText(labels[i][li],lx,ly+li*14);
+    }
+    var valY=ly+labels[i].length*14;
     c.font='11px '+uiFont;c.fillStyle=sc2;
-    c.fillText(playerVals[i]+' of '+maxVals[i],lx,ly+14);
+    c.fillText(playerVals[i]+' of '+maxVals[i],lx,valY);
   }
 }
 };
