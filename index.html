@@ -86,7 +86,7 @@ html,body{width:100%;height:100%;overflow:hidden;font-family:var(--font-serif);b
 .insight-line.show{opacity:1;transform:translateY(0)}
 .insight-line:last-child{border-bottom:none}
 .insight-label{display:inline-block;font-family:var(--font-ui);font-size:0.72rem;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:0.08em;margin-right:0.4rem}
-.radar-canvas{width:320px;height:330px;margin:0.5rem auto 1.5rem;opacity:0;transition:opacity 0.8s ease}
+.radar-canvas{width:380px;height:360px;margin:0.5rem auto 1.5rem;opacity:0;transition:opacity 0.8s ease}
 .radar-canvas.show{opacity:1}
 .bridge-text{font-size:0.92rem;color:var(--text-secondary);line-height:1.7;text-align:left;max-width:440px;margin:0 auto 1.8rem;opacity:0;transition:opacity 0.8s ease}
 .bridge-text.show{opacity:1}
@@ -1627,10 +1627,10 @@ _radar:function(vals,m){
   ];
   var maxVals=['100%','100%','100%','300px','1.5','100%'];
   var n=labels.length;
-  var cv=document.getElementById('radar-canvas'),w=320,h=330,dpr=Math.min(devicePixelRatio||1,2);
+  var cv=document.getElementById('radar-canvas'),w=380,h=360,dpr=Math.min(devicePixelRatio||1,2);
   cv.width=w*dpr;cv.height=h*dpr;cv.style.width=w+'px';cv.style.height=h+'px';
   var c=cv.getContext('2d');c.scale(dpr,dpr);
-  var cx2=w/2,cy2=h/2+4,rad=85;
+  var cx2=w/2,cy2=h/2,rad=80;
   var step=2*Math.PI/n;
   var fc=getComputedStyle(document.documentElement).getPropertyValue('--text-primary').trim()||'#e0e8e5';
   var sc2=getComputedStyle(document.documentElement).getPropertyValue('--text-secondary').trim()||'#b0c0ba';
@@ -1673,7 +1673,7 @@ _radar:function(vals,m){
   // Labels: metric name (multi-line) + "value of max"
   for(var i=0;i<n;i++){
     var a=-Math.PI/2+step*i;
-    var lx=cx2+Math.cos(a)*(rad+26),ly=cy2+Math.sin(a)*(rad+26);
+    var lx=cx2+Math.cos(a)*(rad+30),ly=cy2+Math.sin(a)*(rad+30);
     if(Math.abs(Math.cos(a))<0.15)c.textAlign='center';
     else if(Math.cos(a)>0)c.textAlign='left';
     else c.textAlign='right';
