@@ -103,8 +103,6 @@ If you use this instrument in published work, please cite it:
 }
 ```
 
-GitHub renders a "Cite this repository" button from [CITATION.cff](CITATION.cff).
-
 ## License
 
 [MIT](LICENSE)
