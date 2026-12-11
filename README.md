@@ -105,4 +105,4 @@ If you use this instrument in published work, please cite it:
 
 ## License
 
-[MIT](LICENSE)
+[MIT License](LICENSE)
