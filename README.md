@@ -95,7 +95,7 @@ the-island/
 If you use this instrument in published work, please cite it:
 
 ```bibtex
-@software{the_island_2026,
+@software{pattanaik2026theisland,
   title  = {The Island: Behavioral Measurement Through Play},
   author = {Vishwajeet Pattanaik},
   year   = {2026},
